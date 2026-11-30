@@ -1,6 +1,8 @@
 package io.github.rachitp.swatter
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -34,7 +36,7 @@ class CleanupScreenTest {
     fun showsAppsWithBadgesAndRemoveCallsBack() {
         var removed: String? = null
         compose.setContent {
-            CleanupScreen(apps, usageAccessGranted = true, iconFor = { null }, onRemove = { removed = it }, onClose = {})
+            CleanupScreen(CleanupState.Ready(apps, usageAccessGranted = true), iconFor = { null }, onRemove = { removed = it }, onClose = {})
         }
         compose.onNodeWithText("Bubble Game").assertIsDisplayed()
         compose.onNodeWithText("Notes").assertIsDisplayed()
@@ -48,7 +50,7 @@ class CleanupScreenTest {
     @Test
     fun showsSetupWarningWithoutUsageAccess() {
         compose.setContent {
-            CleanupScreen(apps, usageAccessGranted = false, iconFor = { null }, onRemove = {}, onClose = {})
+            CleanupScreen(CleanupState.Ready(apps, usageAccessGranted = false), iconFor = { null }, onRemove = {}, onClose = {})
         }
         compose.onNodeWithTag("usage-warning").assertIsDisplayed()
     }
@@ -56,8 +58,40 @@ class CleanupScreenTest {
     @Test
     fun emptyListShowsCleanMessage() {
         compose.setContent {
-            CleanupScreen(emptyList(), usageAccessGranted = true, iconFor = { null }, onRemove = {}, onClose = {})
+            CleanupScreen(CleanupState.Ready(emptyList(), usageAccessGranted = true), iconFor = { null }, onRemove = {}, onClose = {})
         }
         compose.onNodeWithText(res.getString(R.string.cleanup_empty)).assertIsDisplayed()
+    }
+
+    @Test
+    fun scanningIsNotShownAsClean() {
+        compose.setContent {
+            CleanupScreen(CleanupState.Scanning, iconFor = { null }, onRemove = {}, onClose = {})
+        }
+        compose.onNodeWithTag("scanning").assertIsDisplayed()
+        compose.onNodeWithText(res.getString(R.string.cleanup_empty)).assertDoesNotExist()
+        compose.onNodeWithTag("usage-warning").assertDoesNotExist()
+    }
+
+    @Test
+    fun pendingRemovalDisablesRemoveButtons() {
+        compose.setContent {
+            CleanupScreen(
+                CleanupState.Ready(apps, usageAccessGranted = true, pendingRemoval = "com.junk.game"),
+                iconFor = { null },
+                onRemove = {},
+                onClose = {},
+            )
+        }
+        compose.onNodeWithTag("remove-com.junk.game").assertIsNotEnabled()
+        compose.onNodeWithTag("remove-com.calm.notes").assertIsNotEnabled()
+    }
+
+    @Test
+    fun removeButtonsEnabledWhenNothingPending() {
+        compose.setContent {
+            CleanupScreen(CleanupState.Ready(apps, usageAccessGranted = true), iconFor = { null }, onRemove = {}, onClose = {})
+        }
+        compose.onNodeWithTag("remove-com.junk.game").assertIsEnabled()
     }
 }

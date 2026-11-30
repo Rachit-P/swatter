@@ -11,19 +11,35 @@ import android.os.Build
 import android.os.Process
 import android.os.UserHandle
 import io.github.rachitp.swatter.core.AppSnapshot
+import io.github.rachitp.swatter.core.ScreenEvent
+import io.github.rachitp.swatter.core.ScreenEventType
+import io.github.rachitp.swatter.core.ScreenTime
+
+/** One scan. [usageAccess] is read once, together with the data it governs, so the two can't disagree. */
+data class ScanResult(val apps: List<AppSnapshot>, val usageAccess: Boolean)
 
 /** Reads what Android lets a normal app see about other installed apps. */
 class AppScanner(private val context: Context) {
     private val pm: PackageManager = context.packageManager
     private val appOps = context.getSystemService(AppOpsManager::class.java)!!
 
+    /**
+     * The usage op has three states, not two: MODE_DEFAULT means "decided by the PACKAGE_USAGE_STATS permission"
+     * (e.g. after `pm grant`), so it must fall back to the permission check rather than count as "no".
+     */
     fun hasUsageAccess(): Boolean =
-        opMode(AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), context.packageName) == AppOpsManager.MODE_ALLOWED
+        when (opMode(AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), context.packageName)) {
+            AppOpsManager.MODE_ALLOWED -> true
+            AppOpsManager.MODE_DEFAULT ->
+                context.checkSelfPermission(android.Manifest.permission.PACKAGE_USAGE_STATS) ==
+                    PackageManager.PERMISSION_GRANTED
+            else -> false
+        }
 
-    fun scan(nowMillis: Long = System.currentTimeMillis(), recentWindowMillis: Long = 15 * 60 * 1000L): List<AppSnapshot> {
+    fun scan(nowMillis: Long = System.currentTimeMillis(), recentWindowMillis: Long = 15 * 60 * 1000L): ScanResult {
         val usage = hasUsageAccess()
-        val lastForeground = if (usage) lastForegroundTimes(nowMillis - recentWindowMillis, nowMillis) else emptyMap()
-        return installedApps().map { info ->
+        val lastForeground = if (usage) lastOnScreenTimes(nowMillis - recentWindowMillis, nowMillis) else emptyMap()
+        val apps = installedApps().map { info ->
             val pkg = info.packageName
             AppSnapshot(
                 packageName = pkg,
@@ -36,6 +52,7 @@ class AppScanner(private val context: Context) {
                 storageBytes = if (usage) storageBytes(info) else null,
             )
         }
+        return ScanResult(apps, usage)
     }
 
     @Suppress("DEPRECATION")
@@ -84,19 +101,21 @@ class AppScanner(private val context: Context) {
         AppOpsManager.MODE_ERRORED
     }
 
-    private fun lastForegroundTimes(from: Long, to: Long): Map<String, Long> {
+    private fun lastOnScreenTimes(from: Long, to: Long): Map<String, Long> {
         val usm = context.getSystemService(UsageStatsManager::class.java) ?: return emptyMap()
-        val result = HashMap<String, Long>()
+        val collected = ArrayList<ScreenEvent>()
         val events = usm.queryEvents(from, to)
         val event = UsageEvents.Event()
         while (events.hasNextEvent()) {
             events.getNextEvent(event)
-            @Suppress("DEPRECATION")
-            if (event.eventType == UsageEvents.Event.MOVE_TO_FOREGROUND) {
-                result[event.packageName] = maxOf(result[event.packageName] ?: 0L, event.timeStamp)
-            }
+            val type = when (event.eventType) {
+                EVENT_MOVE_TO_FOREGROUND -> ScreenEventType.CAME_TO_FRONT
+                EVENT_MOVE_TO_BACKGROUND, EVENT_ACTIVITY_STOPPED -> ScreenEventType.LEFT_FRONT
+                else -> null
+            } ?: continue
+            collected += ScreenEvent(event.packageName, type, event.timeStamp)
         }
-        return result
+        return ScreenTime.lastOnScreen(collected, to)
     }
 
     private fun storageBytes(info: ApplicationInfo): Long? = try {
@@ -105,5 +124,13 @@ class AppScanner(private val context: Context) {
         stats.appBytes + stats.dataBytes + stats.cacheBytes
     } catch (e: Exception) {
         null
+    }
+
+    private companion object {
+        // Raw values so they work on every API level: 1/2 are MOVE_TO_FOREGROUND/BACKGROUND (renamed
+        // ACTIVITY_RESUMED/PAUSED in API 29), 23 is ACTIVITY_STOPPED (API 29+).
+        const val EVENT_MOVE_TO_FOREGROUND = 1
+        const val EVENT_MOVE_TO_BACKGROUND = 2
+        const val EVENT_ACTIVITY_STOPPED = 23
     }
 }

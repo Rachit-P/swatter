@@ -44,10 +44,23 @@ private val Red = Color(0xFFD32F2F)
 private val Amber = Color(0xFFF57C00)
 private val RedBackground = Color(0xFFFFEBEE)
 
+/**
+ * What the clean-up screen is showing. Kept explicit so "still scanning" can never look like "no apps found".
+ */
+sealed interface CleanupState {
+    data object Scanning : CleanupState
+
+    data class Ready(
+        val apps: List<RankedApp>,
+        val usageAccessGranted: Boolean,
+        /** Package whose uninstall dialog is open. Remove buttons stay disabled until the next scan. */
+        val pendingRemoval: String? = null,
+    ) : CleanupState
+}
+
 @Composable
 fun CleanupScreen(
-    apps: List<RankedApp>,
-    usageAccessGranted: Boolean,
+    state: CleanupState,
     iconFor: (String) -> Drawable?,
     onRemove: (String) -> Unit,
     onClose: () -> Unit,
@@ -66,7 +79,7 @@ fun CleanupScreen(
         )
         Spacer(Modifier.height(4.dp))
         Text(stringResource(R.string.cleanup_subtitle), fontSize = 16.sp)
-        if (!usageAccessGranted) {
+        if (state is CleanupState.Ready && !state.usageAccessGranted) {
             Spacer(Modifier.height(8.dp))
             Text(
                 stringResource(R.string.cleanup_no_usage_access),
@@ -76,15 +89,24 @@ fun CleanupScreen(
             )
         }
         Spacer(Modifier.height(12.dp))
-        if (apps.isEmpty()) {
-            Text(stringResource(R.string.cleanup_empty), fontSize = 20.sp, modifier = Modifier.weight(1f))
-        } else {
-            LazyColumn(
-                modifier = Modifier.weight(1f).testTag("app-list"),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                items(apps, key = { it.app.packageName }) { ranked ->
-                    AppRow(ranked, iconFor(ranked.app.packageName), onRemove)
+        when {
+            state is CleanupState.Scanning ->
+                Text(
+                    stringResource(R.string.cleanup_scanning),
+                    fontSize = 20.sp,
+                    modifier = Modifier.weight(1f).testTag("scanning"),
+                )
+            state is CleanupState.Ready && state.apps.isEmpty() ->
+                Text(stringResource(R.string.cleanup_empty), fontSize = 20.sp, modifier = Modifier.weight(1f))
+            state is CleanupState.Ready -> {
+                val removeEnabled = state.pendingRemoval == null
+                LazyColumn(
+                    modifier = Modifier.weight(1f).testTag("app-list"),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    items(state.apps, key = { it.app.packageName }) { ranked ->
+                        AppRow(ranked, iconFor(ranked.app.packageName), removeEnabled, onRemove)
+                    }
                 }
             }
         }
@@ -96,7 +118,7 @@ fun CleanupScreen(
 }
 
 @Composable
-private fun AppRow(ranked: RankedApp, icon: Drawable?, onRemove: (String) -> Unit) {
+private fun AppRow(ranked: RankedApp, icon: Drawable?, removeEnabled: Boolean, onRemove: (String) -> Unit) {
     val high = ranked.risk == Risk.HIGH
     val shape = RoundedCornerShape(16.dp)
     Column(
@@ -135,6 +157,7 @@ private fun AppRow(ranked: RankedApp, icon: Drawable?, onRemove: (String) -> Uni
         Spacer(Modifier.height(8.dp))
         Button(
             onClick = { onRemove(ranked.app.packageName) },
+            enabled = removeEnabled,
             colors = ButtonDefaults.buttonColors(containerColor = Red),
             modifier = Modifier
                 .fillMaxWidth()
