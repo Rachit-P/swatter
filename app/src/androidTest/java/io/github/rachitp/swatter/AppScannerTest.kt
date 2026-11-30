@@ -39,11 +39,20 @@ class AppScannerTest {
     @Test
     fun usageAccessIsDetected() {
         assertTrue(AppScanner(app).hasUsageAccess())
+        assertTrue(AppScanner(app).scan().usageAccess)
+    }
+
+    @Test
+    fun usageAccessOffIsReportedWithTheScan() {
+        shell("appops set ${app.packageName} GET_USAGE_STATS ignore")
+        val result = AppScanner(app).scan()
+        assertFalse(result.usageAccess)
+        assertTrue("no storage data without usage access", result.apps.all { it.storageBytes == null })
     }
 
     @Test
     fun seesOtherAppsWithInstallTimeAndStorage() {
-        val snapshots = AppScanner(app).scan()
+        val snapshots = AppScanner(app).scan().apps
         val other = snapshots.single { it.packageName == testPkg }
         assertTrue("install time should be set", other.installedAtMillis > 0)
         assertFalse(other.isSystemApp)
@@ -53,7 +62,7 @@ class AppScannerTest {
 
     @Test
     fun flagsAnotherAppThatCanDrawOverlays() {
-        val other = AppScanner(app).scan().single { it.packageName == testPkg }
+        val other = AppScanner(app).scan().apps.single { it.packageName == testPkg }
         assertTrue(
             "overlay app-op should be visible for another package; " +
                 "scanner mode=${AppScanner(app).overlayModeForDebug(testPkg)}, " +
@@ -70,7 +79,7 @@ class AppScannerTest {
     @Test
     fun overlayNotFlaggedWhenNotAllowed() {
         shell("appops set $testPkg SYSTEM_ALERT_WINDOW deny")
-        val other = AppScanner(app).scan().single { it.packageName == testPkg }
+        val other = AppScanner(app).scan().apps.single { it.packageName == testPkg }
         assertFalse(other.canDrawOverlays)
     }
 
@@ -78,7 +87,7 @@ class AppScannerTest {
     fun rankingLeavesOutSystemAppsAndSwatterItself() {
         val now = System.currentTimeMillis()
         val ranked = Analyzer.rank(
-            AppScanner(app).scan(now),
+            AppScanner(app).scan(now).apps,
             now,
             AnalyzerConfig(excludedPackages = setOf(app.packageName)),
         )
