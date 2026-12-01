@@ -32,6 +32,9 @@ import androidx.compose.ui.unit.sp
 class SetupActivity : ComponentActivity() {
     private var usageAccess by mutableStateOf(false)
 
+    /** Only known when the system answers our add request (Android 13+); there's no API to read it otherwise. */
+    private var tileAdded by mutableStateOf(false)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
@@ -68,6 +71,18 @@ class SetupActivity : ComponentActivity() {
                     }
 
                     Spacer(Modifier.height(24.dp))
+                    when {
+                        tileAdded ->
+                            Text(stringResource(R.string.setup_tile_added), fontSize = 18.sp, color = Color(0xFF2E7D32))
+                        Build.VERSION.SDK_INT >= 33 -> {
+                            Text(stringResource(R.string.setup_step_tile), fontSize = 18.sp)
+                            Spacer(Modifier.height(8.dp))
+                            BigButton(stringResource(R.string.add_tile)) { requestAddTile() }
+                        }
+                        else -> Text(stringResource(R.string.setup_step_tile_manual), fontSize = 18.sp)
+                    }
+
+                    Spacer(Modifier.height(24.dp))
                     Text(stringResource(R.string.setup_step_test), fontSize = 18.sp)
                     Spacer(Modifier.height(8.dp))
                     BigButton(stringResource(R.string.open_cleanup)) {
@@ -81,6 +96,21 @@ class SetupActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         usageAccess = AppScanner(this).hasUsageAccess()
+    }
+
+    /** Android 13+ shows a system "Add tile?" dialog, so the helper doesn't need to edit the menu by hand. */
+    @androidx.annotation.RequiresApi(33)
+    private fun requestAddTile() {
+        val statusBar = getSystemService(android.app.StatusBarManager::class.java) ?: return
+        statusBar.requestAddTileService(
+            android.content.ComponentName(this, FixPhoneTileService::class.java),
+            getString(R.string.tile_label),
+            android.graphics.drawable.Icon.createWithResource(this, R.drawable.ic_fix_phone),
+            mainExecutor,
+        ) { result ->
+            tileAdded = result == android.app.StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED ||
+                result == android.app.StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED
+        }
     }
 
     private fun openUsageAccessSettings() {
