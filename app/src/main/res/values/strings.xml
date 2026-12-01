@@ -26,8 +26,13 @@
     <string name="setup_step_usage">1. Allow \"Usage access\" for Swatter, so it can tell which app was open when ads appeared.</string>
     <string name="setup_step_usage_done">1. Usage access is on.</string>
     <string name="setup_step_shortcut">2. Turn on the volume button shortcut: in Accessibility, open \"Swatter: fix my phone\" and switch on its shortcut. Choose \"Hold volume keys\" if asked.</string>
-    <string name="setup_step_shortcut_old">2. This phone is older than Android 11, so the volume shortcut is not available. Use the Swatter icon instead.</string>
-    <string name="setup_step_test">3. Test it: hold both volume buttons for 3 seconds, or tap below.</string>
+    <string name="setup_step_shortcut_old">2. This phone is older than Android 11, so the volume shortcut is not available. Use the \"Fix phone\" button below instead.</string>
+    <string name="setup_step_tile">3. Add the \"Fix phone\" button to the swipe-down menu, as a backup that works on every phone.</string>
+    <string name="setup_step_tile_manual">3. Add the \"Fix phone\" button to the swipe-down menu: swipe down twice from the top, tap the pencil (Edit), and drag \"Fix phone\" into the menu.</string>
+    <string name="setup_tile_added">3. The \"Fix phone\" button is in the swipe-down menu.</string>
+    <string name="add_tile">Add \"Fix phone\" button</string>
+    <string name="setup_step_test">4. Test it: hold both volume buttons for 3 seconds, swipe down and tap \"Fix phone\", or tap below.</string>
+    <string name="tile_label">Fix phone</string>
     <string name="open_usage_settings">Open Usage access</string>
     <string name="open_accessibility_settings">Open Accessibility</string>
     <string name="open_cleanup">Open the clean-up screen</string>

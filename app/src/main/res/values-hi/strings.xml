@@ -11,6 +11,7 @@
     <string name="try_again">फिर से कोशिश करें</string>
     <string name="cleanup_empty">कोई डाउनलोड किया हुआ ऐप नहीं मिला। आपका फ़ोन साफ़ लगता है।</string>
     <string name="cleanup_no_usage_access">कुछ जाँच बंद हैं। अपने मददगार से Swatter का सेटअप पूरा करने को कहें।</string>
+    <string name="tile_label">फ़ोन ठीक करें</string>
     <string name="remove">हटाएँ</string>
     <string name="close">बंद करें</string>
     <string name="installed_on">%1$s को इंस्टॉल हुआ</string>
