@@ -38,6 +38,8 @@ class FixPhoneTileTest {
         shell("cmd statusbar add-tile $component")
         shell("cmd statusbar click-tile $component")
 
+        // dumpsys prints the short form, e.g. "io.github.rachitp.swatter/.CleanupActivity".
+        val cleanup = android.content.ComponentName(context, CleanupActivity::class.java).flattenToShortString()
         val deadline = System.currentTimeMillis() + 15_000
         var top = ""
         while (System.currentTimeMillis() < deadline) {
@@ -45,9 +47,9 @@ class FixPhoneTileTest {
                 .lineSequence()
                 .firstOrNull { it.contains("mResumedActivity") || it.contains("topResumedActivity") }
                 .orEmpty()
-            if (top.contains(CleanupActivity::class.java.name)) break
+            if (top.contains(cleanup)) break
             Thread.sleep(500)
         }
-        assertTrue("CleanupActivity should be on top, got: $top", top.contains(CleanupActivity::class.java.name))
+        assertTrue("$cleanup should be on top, got: $top", top.contains(cleanup))
     }
 }
