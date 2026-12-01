@@ -7,6 +7,8 @@
     <string name="cleanup_title">कौन सा ऐप आपके फ़ोन को परेशान कर रहा है?</string>
     <string name="cleanup_subtitle">सबसे नए ऐप सबसे ऊपर हैं। लाल वाले सबसे ज़्यादा संभावित परेशानी हैं।</string>
     <string name="cleanup_scanning">आपका फ़ोन जाँचा जा रहा है…</string>
+    <string name="cleanup_failed">फ़ोन जाँचते समय कुछ गड़बड़ हो गई।</string>
+    <string name="try_again">फिर से कोशिश करें</string>
     <string name="cleanup_empty">कोई डाउनलोड किया हुआ ऐप नहीं मिला। आपका फ़ोन साफ़ लगता है।</string>
     <string name="cleanup_no_usage_access">कुछ जाँच बंद हैं। अपने मददगार से Swatter का सेटअप पूरा करने को कहें।</string>
     <string name="remove">हटाएँ</string>
