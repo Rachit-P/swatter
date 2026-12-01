@@ -11,6 +11,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import io.github.rachitp.swatter.core.Analyzer
 import io.github.rachitp.swatter.core.AppSnapshot
+import io.github.rachitp.swatter.core.CleanupState
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -93,5 +94,16 @@ class CleanupScreenTest {
             CleanupScreen(CleanupState.Ready(apps, usageAccessGranted = true), iconFor = { null }, onRemove = {}, onClose = {})
         }
         compose.onNodeWithTag("remove-com.junk.game").assertIsEnabled()
+    }
+
+    @Test
+    fun failedScanOffersRetry() {
+        var retried = false
+        compose.setContent {
+            CleanupScreen(CleanupState.Failed, iconFor = { null }, onRemove = {}, onClose = {}, onRetry = { retried = true })
+        }
+        compose.onNodeWithText(res.getString(R.string.cleanup_empty)).assertDoesNotExist()
+        compose.onNodeWithTag("retry").performClick()
+        assertEquals(true, retried)
     }
 }

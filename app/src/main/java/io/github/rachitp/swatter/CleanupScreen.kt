@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.graphics.drawable.toBitmap
 import io.github.rachitp.swatter.core.Badge
+import io.github.rachitp.swatter.core.CleanupState
 import io.github.rachitp.swatter.core.RankedApp
 import io.github.rachitp.swatter.core.Risk
 import java.text.DateFormat
@@ -44,26 +45,13 @@ private val Red = Color(0xFFD32F2F)
 private val Amber = Color(0xFFF57C00)
 private val RedBackground = Color(0xFFFFEBEE)
 
-/**
- * What the clean-up screen is showing. Kept explicit so "still scanning" can never look like "no apps found".
- */
-sealed interface CleanupState {
-    data object Scanning : CleanupState
-
-    data class Ready(
-        val apps: List<RankedApp>,
-        val usageAccessGranted: Boolean,
-        /** Package whose uninstall dialog is open. Remove buttons stay disabled until the next scan. */
-        val pendingRemoval: String? = null,
-    ) : CleanupState
-}
-
 @Composable
 fun CleanupScreen(
     state: CleanupState,
     iconFor: (String) -> Drawable?,
     onRemove: (String) -> Unit,
     onClose: () -> Unit,
+    onRetry: () -> Unit = {},
 ) {
     Column(
         Modifier
@@ -96,6 +84,14 @@ fun CleanupScreen(
                     fontSize = 20.sp,
                     modifier = Modifier.weight(1f).testTag("scanning"),
                 )
+            state is CleanupState.Failed ->
+                Column(Modifier.weight(1f).testTag("failed")) {
+                    Text(stringResource(R.string.cleanup_failed), fontSize = 20.sp)
+                    Spacer(Modifier.height(12.dp))
+                    Button(onClick = onRetry, modifier = Modifier.fillMaxWidth().height(56.dp).testTag("retry")) {
+                        Text(stringResource(R.string.try_again), fontSize = 20.sp)
+                    }
+                }
             state is CleanupState.Ready && state.apps.isEmpty() ->
                 Text(stringResource(R.string.cleanup_empty), fontSize = 20.sp, modifier = Modifier.weight(1f))
             state is CleanupState.Ready -> {
