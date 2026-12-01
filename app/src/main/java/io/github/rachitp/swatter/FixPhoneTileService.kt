@@ -28,12 +28,19 @@ class FixPhoneTileService : TileService() {
     private fun openCleanup() {
         val intent = Intent(this, CleanupActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         if (Build.VERSION.SDK_INT >= 34) {
-            // Android 14+ only accepts a PendingIntent here.
+            // Android 14+ only accepts a PendingIntent here. Apps targeting Android 15+ must also say, as the
+            // PendingIntent's creator, that it may start an activity while we're in the background.
+            val options = android.app.ActivityOptions.makeBasic()
+                .setPendingIntentCreatorBackgroundActivityStartMode(
+                    android.app.ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED,
+                )
+                .toBundle()
             val pending = PendingIntent.getActivity(
                 this,
                 0,
                 intent,
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+                options,
             )
             startActivityAndCollapse(pending)
         } else {

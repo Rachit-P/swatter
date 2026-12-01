@@ -36,6 +36,9 @@ class FixPhoneTileTest {
     @SdkSuppress(minSdkVersion = 30)
     fun tappingTheTileOpensTheCleanupScreen() {
         shell("cmd statusbar add-tile $component")
+        // Like a person would: open the panel so the tile is bound and listening, then tap it.
+        shell("cmd statusbar expand-settings")
+        Thread.sleep(3_000)
         shell("cmd statusbar click-tile $component")
 
         // dumpsys prints the short form, e.g. "io.github.rachitp.swatter/.CleanupActivity".

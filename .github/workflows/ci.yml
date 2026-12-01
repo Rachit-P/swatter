@@ -39,8 +39,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # 30 = Android 11, the first version with the volume-button shortcut target; 34 = Android 14.
-        api-level: [30, 34]
+        # 30 = Android 11, the first version with the volume-button shortcut target; 34 = Android 14;
+        # 35 = Android 15, the version the app targets (new background-launch rules).
+        api-level: [30, 34, 35]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
