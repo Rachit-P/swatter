@@ -12,7 +12,13 @@ import android.service.quicksettings.TileService
  * needs Android 11+ and may be missing from some phone makers' Accessibility settings. Tiles work on every brand.
  */
 class FixPhoneTileService : TileService() {
+    override fun onTileAdded() = TileStatus.set(this, true)
+
+    override fun onTileRemoved() = TileStatus.set(this, false)
+
     override fun onStartListening() {
+        // Only tiles that are in the menu get bound, so this also repairs a lost or missed "added" record.
+        TileStatus.set(this, true)
         val tile = qsTile ?: return
         tile.state = Tile.STATE_INACTIVE
         tile.label = getString(R.string.tile_label)

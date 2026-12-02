@@ -7,6 +7,9 @@ import android.os.Bundle
 import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.viewModels
+import io.github.rachitp.swatter.core.TileRequestResult
+import io.github.rachitp.swatter.core.TileSetupState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -23,6 +26,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -30,10 +34,7 @@ import androidx.compose.ui.unit.sp
 
 /** One-time setup, done by the helper on the owner's phone. */
 class SetupActivity : ComponentActivity() {
-    private var usageAccess by mutableStateOf(false)
-
-    /** Only known when the system answers our add request (Android 13+); there's no API to read it otherwise. */
-    private var tileAdded by mutableStateOf(false)
+    private val vm: SetupViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -51,7 +52,7 @@ class SetupActivity : ComponentActivity() {
                     Text(stringResource(R.string.setup_intro), fontSize = 17.sp)
 
                     Spacer(Modifier.height(24.dp))
-                    if (usageAccess) {
+                    if (vm.usageAccess) {
                         Text(stringResource(R.string.setup_step_usage_done), fontSize = 18.sp, color = Color(0xFF2E7D32))
                     } else {
                         Text(stringResource(R.string.setup_step_usage), fontSize = 18.sp)
@@ -71,15 +72,20 @@ class SetupActivity : ComponentActivity() {
                     }
 
                     Spacer(Modifier.height(24.dp))
-                    when {
-                        tileAdded ->
+                    when (vm.tileState) {
+                        TileSetupState.ADDED ->
                             Text(stringResource(R.string.setup_tile_added), fontSize = 18.sp, color = Color(0xFF2E7D32))
-                        Build.VERSION.SDK_INT >= 33 -> {
+                        TileSetupState.NOT_ADDED, TileSetupState.REQUESTING -> {
                             Text(stringResource(R.string.setup_step_tile), fontSize = 18.sp)
                             Spacer(Modifier.height(8.dp))
-                            BigButton(stringResource(R.string.add_tile)) { requestAddTile() }
+                            BigButton(
+                                stringResource(R.string.add_tile),
+                                enabled = vm.tileState == TileSetupState.NOT_ADDED,
+                                tag = "add-tile",
+                            ) { requestAddTile() }
                         }
-                        else -> Text(stringResource(R.string.setup_step_tile_manual), fontSize = 18.sp)
+                        TileSetupState.NEEDS_MANUAL ->
+                            Text(stringResource(R.string.setup_step_tile_manual), fontSize = 18.sp)
                     }
 
                     Spacer(Modifier.height(24.dp))
@@ -95,22 +101,25 @@ class SetupActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        usageAccess = AppScanner(this).hasUsageAccess()
+        vm.onResumed()
     }
 
     /** Android 13+ shows a system "Add tile?" dialog, so the helper doesn't need to edit the menu by hand. */
-    @androidx.annotation.RequiresApi(33)
     private fun requestAddTile() {
-        val statusBar = getSystemService(android.app.StatusBarManager::class.java) ?: return
+        if (Build.VERSION.SDK_INT < 33 || !vm.beginTileRequest()) return
+        val statusBar = getSystemService(android.app.StatusBarManager::class.java)
+        if (statusBar == null) {
+            vm.onTileRequestResult(TileRequestResult.ERROR)
+            return
+        }
+        // The answer goes to the ViewModel (not this activity), so it still lands if the screen is recreated.
+        val model = vm
         statusBar.requestAddTileService(
             android.content.ComponentName(this, FixPhoneTileService::class.java),
             getString(R.string.tile_label),
             android.graphics.drawable.Icon.createWithResource(this, R.drawable.ic_fix_phone),
             mainExecutor,
-        ) { result ->
-            tileAdded = result == android.app.StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED ||
-                result == android.app.StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED
-        }
+        ) { code -> model.onTileRequestResult(tileResult(code)) }
     }
 
     private fun openUsageAccessSettings() {
@@ -123,9 +132,24 @@ class SetupActivity : ComponentActivity() {
     }
 }
 
+@androidx.annotation.RequiresApi(33)
+private fun tileResult(code: Int): TileRequestResult = when (code) {
+    android.app.StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED -> TileRequestResult.ADDED
+    android.app.StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED -> TileRequestResult.ALREADY_ADDED
+    android.app.StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_NOT_ADDED -> TileRequestResult.DISMISSED
+    else -> TileRequestResult.ERROR // e.g. app not in foreground, request already in progress, no status bar
+}
+
 @androidx.compose.runtime.Composable
-private fun BigButton(text: String, onClick: () -> Unit) {
-    Button(onClick = onClick, modifier = Modifier.fillMaxWidth().height(56.dp)) {
+private fun BigButton(text: String, enabled: Boolean = true, tag: String? = null, onClick: () -> Unit) {
+    Button(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(56.dp)
+            .then(if (tag != null) Modifier.testTag(tag) else Modifier),
+    ) {
         Text(text, fontSize = 18.sp)
     }
 }
