@@ -5,6 +5,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.SdkSuppress
 import org.junit.After
@@ -43,20 +44,21 @@ class SetupActivityTest {
         shell("cmd statusbar collapse")
     }
 
+    // Step 3 is below the fold on small screens, so each check scrolls to it first.
     @Test
     fun followsTheRealMenuAcrossRecreation() {
         shell("cmd statusbar add-tile $component")
         waitForTileStatus(inMenu = true)
         compose.activityRule.scenario.recreate()
-        compose.onNodeWithText(compose.activity.getString(R.string.setup_tile_added)).assertIsDisplayed()
+        compose.onNodeWithText(compose.activity.getString(R.string.setup_tile_added)).performScrollTo().assertIsDisplayed()
 
         shell("cmd statusbar remove-tile $component")
         waitForTileStatus(inMenu = false)
         compose.activityRule.scenario.recreate()
         if (Build.VERSION.SDK_INT >= 33) {
-            compose.onNodeWithTag("add-tile").assertIsDisplayed()
+            compose.onNodeWithTag("add-tile").performScrollTo().assertIsDisplayed()
         } else {
-            compose.onNodeWithText(compose.activity.getString(R.string.setup_step_tile_manual)).assertIsDisplayed()
+            compose.onNodeWithText(compose.activity.getString(R.string.setup_step_tile_manual)).performScrollTo().assertIsDisplayed()
         }
     }
 }
