@@ -1,6 +1,5 @@
 package io.github.rachitp.swatter
 
-import android.graphics.drawable.Drawable
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -23,17 +22,15 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.graphics.drawable.toBitmap
 import io.github.rachitp.swatter.core.Badge
 import io.github.rachitp.swatter.core.CleanupState
 import io.github.rachitp.swatter.core.RankedApp
@@ -48,7 +45,8 @@ private val RedBackground = Color(0xFFFFEBEE)
 @Composable
 fun CleanupScreen(
     state: CleanupState,
-    iconFor: (String) -> Drawable?,
+    /** Icons are decoded off the main thread by the caller; this must be a cheap lookup. */
+    iconFor: (String) -> ImageBitmap?,
     onRemove: (String) -> Unit,
     onClose: () -> Unit,
     onRetry: () -> Unit = {},
@@ -114,7 +112,7 @@ fun CleanupScreen(
 }
 
 @Composable
-private fun AppRow(ranked: RankedApp, icon: Drawable?, removeEnabled: Boolean, onRemove: (String) -> Unit) {
+private fun AppRow(ranked: RankedApp, icon: ImageBitmap?, removeEnabled: Boolean, onRemove: (String) -> Unit) {
     val high = ranked.risk == Risk.HIGH
     val shape = RoundedCornerShape(16.dp)
     Column(
@@ -126,9 +124,8 @@ private fun AppRow(ranked: RankedApp, icon: Drawable?, removeEnabled: Boolean, o
             .testTag("app-${ranked.app.packageName}"),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            val bitmap = remember(icon) { icon?.toBitmap(128, 128)?.asImageBitmap() }
-            if (bitmap != null) {
-                Image(bitmap, contentDescription = null, modifier = Modifier.size(56.dp))
+            if (icon != null) {
+                Image(icon, contentDescription = null, modifier = Modifier.size(56.dp))
                 Spacer(Modifier.width(12.dp))
             }
             Column(Modifier.weight(1f)) {

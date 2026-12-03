@@ -57,7 +57,7 @@ class AppScannerTest {
         assertTrue("install time should be set", other.installedAtMillis > 0)
         assertFalse(other.isSystemApp)
         assertNotNull("storage needs usage access, which is granted", other.storageBytes)
-        assertTrue("system apps should be listed too", snapshots.any { it.isSystemApp })
+        assertTrue("system apps can't be removed, so they're skipped", snapshots.none { it.isSystemApp })
     }
 
     @Test

@@ -25,7 +25,11 @@ data class ScanOutcome(val apps: List<RankedApp>, val usageAccessGranted: Boolea
  * Rules:
  * - At most one scan runs at a time. Requests while one runs are coalesced into a single follow-up scan.
  * - A pending removal is cleared only by a scan that *started after* the owner tapped Remove; an older scan
- *   can't know whether the app is gone.
+ *   can't know whether the app is gone. If a follow-up scan is already queued when that scan finishes (e.g. the
+ *   "package removed" broadcast arrived while it ran), its list is already out of date, so the lock is kept until
+ *   the follow-up settles it; otherwise Remove would re-enable on an app that is mid-uninstall.
+ * - Whenever a scan starts from [CleanupState.Failed], the screen shows [CleanupState.Scanning], so "Try again"
+ *   is never on screen while a scan is already running.
  * - A failed scan keeps the last good list; with no list yet, the screen shows [CleanupState.Failed].
  */
 class CleanupMachine {
@@ -47,16 +51,14 @@ class CleanupMachine {
     /** An app was installed or removed while the screen exists. */
     fun onPackagesChanged(): Int? = requestScan()
 
-    fun retry(): Int? {
-        if (state is CleanupState.Failed) state = CleanupState.Scanning
-        return requestScan()
-    }
+    fun retry(): Int? = requestScan()
 
     fun onScanFinished(id: Int, outcome: ScanOutcome?): Int? {
         if (id != runningId) return null
         runningId = null
         val current = state
-        val keptPending = (current as? CleanupState.Ready)?.pendingRemoval?.takeIf { id <= removalRequestedAfterScan }
+        val keptPending = (current as? CleanupState.Ready)?.pendingRemoval
+            ?.takeIf { id <= removalRequestedAfterScan || followUpRequested }
         state = when {
             outcome != null -> CleanupState.Ready(outcome.apps, outcome.usageAccessGranted, keptPending)
             current is CleanupState.Ready -> current.copy(pendingRemoval = keptPending)
@@ -90,6 +92,7 @@ class CleanupMachine {
     }
 
     private fun start(): Int {
+        if (state is CleanupState.Failed) state = CleanupState.Scanning
         followUpRequested = false
         val id = ++lastIssuedId
         runningId = id
