@@ -18,7 +18,7 @@ class CleanupActivity : ComponentActivity() {
             SwatterTheme {
                 CleanupScreen(
                     state = vm.state,
-                    iconFor = { pkg -> runCatching { packageManager.getApplicationIcon(pkg) }.getOrNull() },
+                    iconFor = { pkg -> vm.icons[pkg] },
                     onRemove = ::requestUninstall,
                     onClose = ::finish,
                     onRetry = vm::retry,

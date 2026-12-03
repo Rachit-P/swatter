@@ -5,7 +5,9 @@ import android.app.usage.StorageStatsManager
 import android.app.usage.UsageEvents
 import android.app.usage.UsageStatsManager
 import android.content.Context
+import android.content.Intent
 import android.content.pm.ApplicationInfo
+import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Process
@@ -22,6 +24,7 @@ data class ScanResult(val apps: List<AppSnapshot>, val usageAccess: Boolean)
 class AppScanner(private val context: Context) {
     private val pm: PackageManager = context.packageManager
     private val appOps = context.getSystemService(AppOpsManager::class.java)!!
+    private val storageStats by lazy { context.getSystemService(StorageStatsManager::class.java)!! }
 
     /**
      * The usage op has three states, not two: MODE_DEFAULT means "decided by the PACKAGE_USAGE_STATS permission"
@@ -36,18 +39,31 @@ class AppScanner(private val context: Context) {
             else -> false
         }
 
-    fun scan(nowMillis: Long = System.currentTimeMillis(), recentWindowMillis: Long = 15 * 60 * 1000L): ScanResult {
+    /**
+     * Lists the apps the owner can remove: system apps and [excludedPackages] are skipped *before* any per-app work.
+     * A phone typically has a few hundred system packages and far fewer downloaded ones, and every per-app field
+     * below costs at least one call into the system (storage stats also hit the disk), so this is most of the
+     * scan's cost. Install times and launcher icons come from one bulk query each instead of one call per app.
+     */
+    fun scan(
+        nowMillis: Long = System.currentTimeMillis(),
+        recentWindowMillis: Long = 15 * 60 * 1000L,
+        excludedPackages: Set<String> = emptySet(),
+    ): ScanResult {
         val usage = hasUsageAccess()
         val lastForeground = if (usage) lastOnScreenTimes(nowMillis - recentWindowMillis, nowMillis) else emptyMap()
-        val apps = installedApps().map { info ->
+        val withIcon = packagesWithLauncherIcon()
+        val apps = installedPackages().mapNotNull { pkgInfo ->
+            val info = pkgInfo.applicationInfo ?: return@mapNotNull null
             val pkg = info.packageName
+            if (isSystem(info) || pkg in excludedPackages) return@mapNotNull null
             AppSnapshot(
                 packageName = pkg,
                 label = info.loadLabel(pm).toString(),
-                installedAtMillis = firstInstallTime(pkg),
-                isSystemApp = info.flags and (ApplicationInfo.FLAG_SYSTEM or ApplicationInfo.FLAG_UPDATED_SYSTEM_APP) != 0,
+                installedAtMillis = pkgInfo.firstInstallTime,
+                isSystemApp = false,
                 canDrawOverlays = canDrawOverlays(info),
-                hasLauncherIcon = pm.getLaunchIntentForPackage(pkg) != null,
+                hasLauncherIcon = pkg in withIcon,
                 lastForegroundMillis = lastForeground[pkg],
                 storageBytes = if (usage) storageBytes(info) else null,
             )
@@ -55,23 +71,27 @@ class AppScanner(private val context: Context) {
         return ScanResult(apps, usage)
     }
 
-    @Suppress("DEPRECATION")
-    private fun installedApps(): List<ApplicationInfo> =
-        if (Build.VERSION.SDK_INT >= 33) {
-            pm.getInstalledApplications(PackageManager.ApplicationInfoFlags.of(0))
-        } else {
-            pm.getInstalledApplications(0)
-        }
+    private fun isSystem(info: ApplicationInfo) =
+        info.flags and (ApplicationInfo.FLAG_SYSTEM or ApplicationInfo.FLAG_UPDATED_SYSTEM_APP) != 0
 
     @Suppress("DEPRECATION")
-    private fun firstInstallTime(pkg: String): Long = try {
+    private fun installedPackages(): List<PackageInfo> =
         if (Build.VERSION.SDK_INT >= 33) {
-            pm.getPackageInfo(pkg, PackageManager.PackageInfoFlags.of(0)).firstInstallTime
+            pm.getInstalledPackages(PackageManager.PackageInfoFlags.of(0))
         } else {
-            pm.getPackageInfo(pkg, 0).firstInstallTime
+            pm.getInstalledPackages(0)
         }
-    } catch (e: PackageManager.NameNotFoundException) {
-        0L
+
+    /** Packages with an icon in the app drawer: one query for all apps, instead of a lookup per app. */
+    @Suppress("DEPRECATION")
+    private fun packagesWithLauncherIcon(): Set<String> {
+        val launcher = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+        val found = if (Build.VERSION.SDK_INT >= 33) {
+            pm.queryIntentActivities(launcher, PackageManager.ResolveInfoFlags.of(0))
+        } else {
+            pm.queryIntentActivities(launcher, 0)
+        }
+        return found.mapTo(HashSet()) { it.activityInfo.packageName }
     }
 
     /** "Display over other apps" is an app-op, so we read the op mode rather than the permission. */
@@ -119,8 +139,7 @@ class AppScanner(private val context: Context) {
     }
 
     private fun storageBytes(info: ApplicationInfo): Long? = try {
-        val stats = context.getSystemService(StorageStatsManager::class.java)!!
-            .queryStatsForPackage(info.storageUuid, info.packageName, UserHandle.getUserHandleForUid(info.uid))
+        val stats = storageStats.queryStatsForPackage(info.storageUuid, info.packageName, UserHandle.getUserHandleForUid(info.uid))
         stats.appBytes + stats.dataBytes + stats.cacheBytes
     } catch (e: Exception) {
         null

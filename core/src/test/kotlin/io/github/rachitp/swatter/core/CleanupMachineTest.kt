@@ -89,6 +89,7 @@ class CleanupMachineTest {
         val afterDialog = m.onResumed()!!
         assertNull(m.onPackagesChanged()) // uninstall finished while the scan ran
         val followUp = m.onScanFinished(afterDialog, outcome("a"))!! // scan raced the uninstall
+        assertEquals("app is mid-uninstall: keep Remove locked until the follow-up", "a", ready(m).pendingRemoval)
         m.onScanFinished(followUp, outcome())
         assertTrue(ready(m).apps.isEmpty())
         assertNull(ready(m).pendingRemoval)
@@ -118,5 +119,33 @@ class CleanupMachineTest {
         assertNull(m.onScanFinished(id + 5, outcome("x")))
         assertEquals(CleanupState.Scanning, m.state)
         assertTrue(m.isScanning)
+    }
+
+    @Test
+    fun resumingAfterFailureShowsScanningNotTryAgain() {
+        val m = CleanupMachine()
+        m.onScanFinished(m.onResumed()!!, null)
+        assertEquals(CleanupState.Failed, m.state)
+        val id = m.onResumed()!! // e.g. shortcut pressed again
+        assertEquals(CleanupState.Scanning, m.state)
+        assertNull(m.onScanFinished(id, outcome("a")))
+        assertFalse(m.isScanning)
+    }
+
+    @Test
+    fun packageChangeAfterFailureAlsoShowsScanning() {
+        val m = CleanupMachine()
+        m.onScanFinished(m.onResumed()!!, null)
+        assertNotNull(m.onPackagesChanged())
+        assertEquals(CleanupState.Scanning, m.state)
+    }
+
+    @Test
+    fun cancelledUninstallUnlocksAfterOneScan() {
+        val m = CleanupMachine()
+        m.onScanFinished(m.onResumed()!!, outcome("a"))
+        m.beginRemoval("a")
+        assertNull(m.onScanFinished(m.onResumed()!!, outcome("a"))) // owner tapped Cancel
+        assertNull(ready(m).pendingRemoval)
     }
 }
