@@ -106,4 +106,21 @@ class CleanupScreenTest {
         compose.onNodeWithTag("retry").performClick()
         assertEquals(true, retried)
     }
+
+    @Test
+    fun asksForIconsOfShownRowsOnlyOnce() {
+        val asked = mutableListOf<String>()
+        compose.setContent {
+            CleanupScreen(
+                CleanupState.Ready(apps, usageAccessGranted = true),
+                iconFor = { null },
+                onIconNeeded = { asked += it },
+                onRemove = {},
+                onClose = {},
+            )
+        }
+        compose.waitForIdle()
+        assertEquals(apps.map { it.app.packageName }.toSet(), asked.toSet())
+        assertEquals("each row asks once", asked.size, asked.toSet().size)
+    }
 }

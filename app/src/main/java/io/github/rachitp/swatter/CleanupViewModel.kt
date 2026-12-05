@@ -8,6 +8,7 @@ import android.content.IntentFilter
 import android.os.Handler
 import android.os.Looper
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.ImageBitmap
@@ -30,7 +31,9 @@ private const val ICON_PX = 128
  */
 class CleanupViewModel(app: Application) : AndroidViewModel(app) {
     private val machine = CleanupMachine()
+    /** Runs scans only, so a rescan (after a removal, a retry or an install) never waits behind icon decoding. */
     private val worker = Executors.newSingleThreadExecutor()
+    private val iconWorker = Executors.newSingleThreadExecutor()
     private val main = Handler(Looper.getMainLooper())
     private var cleared = false
 
@@ -38,14 +41,14 @@ class CleanupViewModel(app: Application) : AndroidViewModel(app) {
         private set
 
     /**
-     * App icons, decoded on the scan thread. Loading an icon means reading another app's APK, so doing it from
-     * the screen (on the main thread, again on every redraw) made scrolling and every state change stutter.
+     * App icons, decoded on [iconWorker] and only for rows that have been on screen. Loading an icon means reading
+     * another app's APK, so it must stay off the main thread; decoding every listed app up front cost time and
+     * ~64 KB per app for rows the owner may never scroll to. A state map, so only the row whose icon arrived redraws.
      */
-    var icons by mutableStateOf<Map<String, ImageBitmap>>(emptyMap())
-        private set
+    val icons = mutableStateMapOf<String, ImageBitmap>()
 
-    /** Only touched on [worker], so it needs no locking. Kept across scans so each icon is decoded once. */
-    private val iconCache = HashMap<String, ImageBitmap>()
+    /** Main thread only. Packages whose icon is loaded or on its way, so each is decoded once. */
+    private val iconRequested = HashSet<String>()
 
     /** Uninstalls can finish after the dialog closes, and apps can be installed while the screen is open. */
     private val packageReceiver = object : BroadcastReceiver() {
@@ -102,36 +105,41 @@ class CleanupViewModel(app: Application) : AndroidViewModel(app) {
                 null
             }
             main.post {
-                if (!cleared) transition { machine.onScanFinished(id, outcome) }
-            }
-            // After the list is shown, so icons never delay it; rows fill in their icons a moment later.
-            if (outcome != null) {
-                val loaded = loadIcons(outcome)
-                main.post { if (!cleared) icons = loaded }
+                if (cleared) return@post
+                transition { machine.onScanFinished(id, outcome) }
+                // Prune against what is actually shown: a stale scan's result is ignored by the machine.
+                (machine.state as? CleanupState.Ready)?.let { ready ->
+                    forgetIconsExcept(ready.apps.mapTo(HashSet()) { it.app.packageName })
+                }
             }
         }
     }
 
-    /** Worker thread only. Decodes icons for newly listed apps and forgets removed ones. */
-    private fun loadIcons(outcome: ScanOutcome): Map<String, ImageBitmap> {
+    /** Main thread. Called by each row when it first appears; decodes its icon on [iconWorker]. */
+    fun loadIcon(pkg: String) {
+        if (cleared || !iconRequested.add(pkg)) return
         val pm = getApplication<Application>().packageManager
-        val listed = outcome.apps.mapTo(HashSet()) { it.app.packageName }
-        iconCache.keys.retainAll(listed)
-        for (pkg in listed) {
-            if (pkg in iconCache) continue
+        iconWorker.execute {
             val bitmap = try {
                 pm.getApplicationIcon(pkg).toBitmap(ICON_PX, ICON_PX).asImageBitmap()
             } catch (e: Exception) {
                 null // removed meanwhile, or a broken icon: show the row without one
-            } ?: continue
-            iconCache[pkg] = bitmap
+            } ?: return@execute
+            // Skip if the app was removed (and forgotten) while its icon was decoding.
+            main.post { if (!cleared && pkg in iconRequested) icons[pkg] = bitmap }
         }
-        return HashMap(iconCache)
+    }
+
+    /** Main thread. Drops icons of apps no longer listed, so a reinstalled app gets its new icon. */
+    private fun forgetIconsExcept(listed: Set<String>) {
+        iconRequested.retainAll(listed)
+        icons.keys.retainAll(listed)
     }
 
     override fun onCleared() {
         cleared = true
         getApplication<Application>().unregisterReceiver(packageReceiver)
         worker.shutdownNow()
+        iconWorker.shutdownNow()
     }
 }
