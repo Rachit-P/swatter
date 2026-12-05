@@ -22,6 +22,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -47,6 +48,8 @@ fun CleanupScreen(
     state: CleanupState,
     /** Icons are decoded off the main thread by the caller; this must be a cheap lookup. */
     iconFor: (String) -> ImageBitmap?,
+    /** Called once when a row first appears, so the caller decodes icons only for rows on screen. */
+    onIconNeeded: (String) -> Unit = {},
     onRemove: (String) -> Unit,
     onClose: () -> Unit,
     onRetry: () -> Unit = {},
@@ -99,6 +102,7 @@ fun CleanupScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     items(state.apps, key = { it.app.packageName }) { ranked ->
+                        LaunchedEffect(ranked.app.packageName) { onIconNeeded(ranked.app.packageName) }
                         AppRow(ranked, iconFor(ranked.app.packageName), removeEnabled, onRemove)
                     }
                 }

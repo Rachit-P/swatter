@@ -19,6 +19,7 @@ class CleanupActivity : ComponentActivity() {
                 CleanupScreen(
                     state = vm.state,
                     iconFor = { pkg -> vm.icons[pkg] },
+                    onIconNeeded = vm::loadIcon,
                     onRemove = ::requestUninstall,
                     onClose = ::finish,
                     onRetry = vm::retry,

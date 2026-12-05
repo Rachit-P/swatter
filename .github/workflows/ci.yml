@@ -64,7 +64,10 @@ jobs:
           target: default
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
-          script: ./gradlew connectedDebugAndroidTest
+          # Then copy the scan timings from ScanPerfTest into the job summary.
+          script: |
+            ./gradlew connectedDebugAndroidTest
+            echo "### Scan timings, API ${{ matrix.api-level }}" >> "$GITHUB_STEP_SUMMARY"; adb logcat -d -s SwatterPerf:I | grep SwatterPerf | sed 's/^/    /' >> "$GITHUB_STEP_SUMMARY" || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:
