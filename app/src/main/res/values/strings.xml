@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Swatter</string>
+    <string name="app_name" translatable="false">Swatter</string>
     <string name="cleanup_label">Swatter: fix my phone</string>
     <string name="shortcut_summary">Find and remove the app that is showing pop-ups</string>
     <string name="shortcut_description">Hold both volume buttons for 3 seconds to see which apps are causing pop-ups and slowing the phone, and remove them.</string>

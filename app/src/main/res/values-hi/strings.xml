@@ -20,4 +20,18 @@
     <string name="badge_recent">पिछले 15 मिनट में खुला था</string>
     <string name="badge_space">बहुत जगह लेता है</string>
     <string name="badge_hidden">होम स्क्रीन पर नहीं दिखता</string>
+    <string name="setup_title">Swatter सेट करें</string>
+    <string name="setup_intro">ये कदम फ़ोन के मालिक के फ़ोन पर एक बार करें। इसके बाद, जब पॉप-अप आएँ, तो मालिक बस दोनों वॉल्यूम बटन 3 सेकंड दबाकर रखें।</string>
+    <string name="setup_step_usage">1. Swatter को \"उपयोग का ऐक्सेस\" (Usage access) दें, ताकि वह बता सके कि विज्ञापन आते समय कौन सा ऐप खुला था।</string>
+    <string name="setup_step_usage_done">1. उपयोग का ऐक्सेस चालू है।</string>
+    <string name="setup_step_shortcut">2. वॉल्यूम बटन शॉर्टकट चालू करें: सुलभता (Accessibility) में \"Swatter: फ़ोन ठीक करें\" खोलें और उसका शॉर्टकट चालू करें। पूछे जाने पर \"वॉल्यूम बटन दबाकर रखें\" चुनें।</string>
+    <string name="setup_step_shortcut_old">2. यह फ़ोन Android 11 से पुराना है, इसलिए वॉल्यूम शॉर्टकट उपलब्ध नहीं है। इसकी जगह नीचे दिया \"फ़ोन ठीक करें\" बटन इस्तेमाल करें।</string>
+    <string name="setup_step_tile">3. \"फ़ोन ठीक करें\" बटन को ऊपर से नीचे खींचने वाले मेन्यू में जोड़ें। यह हर फ़ोन पर काम करने वाला बैकअप है।</string>
+    <string name="setup_step_tile_manual">3. \"फ़ोन ठीक करें\" बटन को नीचे खींचने वाले मेन्यू में जोड़ें: ऊपर से दो बार नीचे की ओर स्वाइप करें, पेंसिल (बदलाव करें) पर टैप करें, और \"फ़ोन ठीक करें\" को मेन्यू में खींचें।</string>
+    <string name="setup_tile_added">3. \"फ़ोन ठीक करें\" बटन नीचे खींचने वाले मेन्यू में है।</string>
+    <string name="add_tile">\"फ़ोन ठीक करें\" बटन जोड़ें</string>
+    <string name="setup_step_test">4. जाँच करें: दोनों वॉल्यूम बटन 3 सेकंड दबाकर रखें, या नीचे की ओर स्वाइप करके \"फ़ोन ठीक करें\" पर टैप करें, या नीचे टैप करें।</string>
+    <string name="open_usage_settings">उपयोग का ऐक्सेस खोलें</string>
+    <string name="open_accessibility_settings">सुलभता खोलें</string>
+    <string name="open_cleanup">सफ़ाई वाली स्क्रीन खोलें</string>
 </resources>
