@@ -39,6 +39,7 @@ There is no Play Store listing yet. To try it:
 
 - `core/`: plain Kotlin logic that ranks apps and assigns warnings (unit tested on the JVM).
 - `app/`: the Android app (Jetpack Compose).
+- `.github/dependabot.yml`: weekly update PRs for Gradle dependencies and GitHub Actions.
 - `.github/workflows/ci.yml`: builds, runs unit tests, and runs the instrumented tests on Android emulators (API 30, 34 and 35) on every push and pull request.
 
 ## Building
