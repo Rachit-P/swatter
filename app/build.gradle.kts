@@ -5,8 +5,13 @@ plugins {
 
 android {
     namespace = "io.github.rachitp.swatter"
-    // Compose BOM 2026.12 needs compileSdk 37. targetSdk stays 35: raising it opts in to new runtime behaviour.
-    compileSdk = 37
+    // Compose 1.13 (BOM 2026.12) needs compileSdk 37.1; AGP 9.5 checks the minor level. targetSdk stays 35:
+    // raising it opts in to new runtime behaviour.
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
 
     defaultConfig {
         applicationId = "io.github.rachitp.swatter"
