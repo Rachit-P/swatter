@@ -13,6 +13,7 @@ import io.github.rachitp.swatter.core.Analyzer
 import io.github.rachitp.swatter.core.AppSnapshot
 import io.github.rachitp.swatter.core.CleanupState
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -122,5 +123,30 @@ class CleanupScreenTest {
         compose.waitForIdle()
         assertEquals(apps.map { it.app.packageName }.toSet(), asked.toSet())
         assertEquals("each row asks once", asked.size, asked.toSet().size)
+    }
+
+    /**
+     * Compose 1.13 prefetches a window of rows ahead instead of one item, and prefetched rows run their effects.
+     * Icons may load a little ahead of the screen, but a long list must not decode every app's icon up front.
+     */
+    @Test
+    fun doesNotAskForIconsOfRowsFarOffScreen() {
+        val many = Analyzer.rank(
+            (1..300).map { AppSnapshot("com.example.app$it", "App $it", now - 100_000_000, false, false, true, null, 1_000) },
+            now,
+        )
+        val asked = mutableListOf<String>()
+        compose.setContent {
+            CleanupScreen(
+                CleanupState.Ready(many, usageAccessGranted = true),
+                iconFor = { null },
+                onIconNeeded = { asked += it },
+                onRemove = {},
+                onClose = {},
+            )
+        }
+        compose.waitForIdle()
+        assertTrue("the first row asks for its icon", many.first().app.packageName in asked)
+        assertTrue("asked for ${asked.size} of ${many.size} icons with only the top rows on screen", asked.size < 100)
     }
 }
