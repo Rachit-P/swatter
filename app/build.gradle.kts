@@ -22,9 +22,26 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    // Release signing comes from the environment, so no key is ever committed. The release workflow sets these
+    // from repository secrets; without them, assembleRelease builds an unsigned APK as before.
+    val releaseKeystore = System.getenv("SWATTER_KEYSTORE_FILE")?.takeIf { it.isNotBlank() }
+    signingConfigs {
+        if (releaseKeystore != null) {
+            create("release") {
+                storeFile = file(releaseKeystore)
+                storePassword = System.getenv("SWATTER_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("SWATTER_KEY_ALIAS")
+                keyPassword = System.getenv("SWATTER_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
+            if (releaseKeystore != null) {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
     }
 
