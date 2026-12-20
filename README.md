@@ -24,10 +24,11 @@ The app, including the setup screen, is available in English and Hindi.
 
 There is no Play Store listing yet. To try it:
 
-1. Open the latest successful [CI run on `main`](https://github.com/Rachit-P/swatter/actions/workflows/ci.yml?query=branch%3Amain+is%3Asuccess).
-2. Download the `swatter-debug-apk` artifact (you need to be signed in to GitHub) and unzip it.
-3. Copy the APK to the phone and open it. Android will ask you to allow installs from that source.
-4. Open Swatter and follow the setup steps on screen.
+1. On the phone, open the [latest release](https://github.com/Rachit-P/swatter/releases/latest) and download the `swatter-v….apk` file.
+2. Open it. Android will ask you to allow installs from your browser or file app; allow it, then tap **Install**.
+3. Open Swatter and follow the setup steps on screen.
+
+To try an unreleased change, download the `swatter-debug-apk` artifact from the latest successful [CI run on `main`](https://github.com/Rachit-P/swatter/actions/workflows/ci.yml?query=branch%3Amain+is%3Asuccess) instead (you need to be signed in to GitHub).
 
 ## What Android doesn't allow (by design)
 
@@ -41,6 +42,7 @@ There is no Play Store listing yet. To try it:
 - `app/`: the Android app (Jetpack Compose).
 - `.github/dependabot.yml`: weekly update PRs for Gradle dependencies and GitHub Actions.
 - `.github/workflows/ci.yml`: builds, runs unit tests, and runs the instrumented tests on Android emulators (API 30, 34 and 35) on every push and pull request.
+- `.github/workflows/release.yml`: on a version tag, builds the APK and publishes it on the Releases page.
 
 ## Building
 
@@ -48,6 +50,14 @@ There is no Play Store listing yet. To try it:
 ./gradlew :core:test assembleDebug
 ./gradlew connectedDebugAndroidTest   # with an emulator or device attached
 ```
+
+## Releasing
+
+1. In `app/build.gradle.kts`, raise `versionCode` by one and set `versionName` (for example `0.2.0`).
+2. Merge to `main`, then tag it: `git tag v0.2.0 && git push origin v0.2.0`.
+3. The [release workflow](.github/workflows/release.yml) checks the tag against `versionName`, runs the unit tests and publishes `swatter-v0.2.0.apk` with its SHA-256 on the [Releases](https://github.com/Rachit-P/swatter/releases) page.
+
+To sign releases with your own key, so each release installs over the last one, add the four `SWATTER_*` secrets described at the top of the workflow. Without them it publishes the debug APK and says so in the notes.
 
 ## Contributing
 

@@ -1,0 +1,85 @@
+name: Release
+
+# Push a version tag on main to publish an installable APK on the GitHub Releases page:
+#   git tag v0.1.0 && git push origin v0.1.0
+# The tag must match versionName in app/build.gradle.kts. Bump versionCode too, or phones won't update.
+#
+# Signing: add these repository secrets to publish a release build signed with your own key, so each new
+# release installs over the last one:
+#   SWATTER_KEYSTORE_BASE64   base64 of the .jks file   (base64 -w0 swatter.jks)
+#   SWATTER_KEYSTORE_PASSWORD, SWATTER_KEY_ALIAS, SWATTER_KEY_PASSWORD
+# Without them, the workflow publishes the debug APK and says so in the release notes.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write   # to create the release
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Tag matches versionName
+        run: |
+          version="$(sed -n 's/^ *versionName = "\(.*\)"$/\1/p' app/build.gradle.kts)"
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error file=app/build.gradle.kts::Tag $GITHUB_REF_NAME does not match versionName $version"
+            exit 1
+          fi
+
+      - name: Unit tests
+        run: ./gradlew :core:test
+
+      - name: Build the APK
+        env:
+          KEYSTORE_BASE64: ${{ secrets.SWATTER_KEYSTORE_BASE64 }}
+          SWATTER_KEYSTORE_PASSWORD: ${{ secrets.SWATTER_KEYSTORE_PASSWORD }}
+          SWATTER_KEY_ALIAS: ${{ secrets.SWATTER_KEY_ALIAS }}
+          SWATTER_KEY_PASSWORD: ${{ secrets.SWATTER_KEY_PASSWORD }}
+        run: |
+          mkdir -p dist
+          apk="dist/swatter-$GITHUB_REF_NAME.apk"
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/swatter.jks"
+            SWATTER_KEYSTORE_FILE="$RUNNER_TEMP/swatter.jks" ./gradlew assembleRelease
+            cp app/build/outputs/apk/release/app-release.apk "$apk"
+            echo "SIGNED=release" >> "$GITHUB_ENV"
+          else
+            echo "::warning::No signing secrets: publishing the debug APK"
+            ./gradlew assembleDebug
+            cp app/build/outputs/apk/debug/app-debug.apk "$apk"
+            echo "SIGNED=debug" >> "$GITHUB_ENV"
+          fi
+          (cd dist && sha256sum "$(basename "$apk")" > "$(basename "$apk").sha256")
+
+      - name: Release notes
+        run: |
+          {
+            echo "## Install"
+            echo
+            echo "1. On the phone, download \`swatter-$GITHUB_REF_NAME.apk\` below and open it."
+            echo "2. Android asks you to allow installs from your browser or file app. Allow it, then tap **Install**."
+            echo "3. Open Swatter and follow the setup steps on screen."
+            echo
+            if [ "$SIGNED" = debug ]; then
+              echo "> This is a **debug build**, signed with a throwaway key. To move to a later release, uninstall this one first."
+              echo
+            fi
+            echo "Android 8.0 or newer. The volume-button shortcut needs Android 11 or newer."
+            echo
+          } > notes.md
+
+      - name: Publish the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/* --title "Swatter $GITHUB_REF_NAME" \
+            --notes-file notes.md --generate-notes --verify-tag
