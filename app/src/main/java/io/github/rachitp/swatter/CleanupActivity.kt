@@ -23,6 +23,7 @@ class CleanupActivity : ComponentActivity() {
                     onRemove = ::requestUninstall,
                     onClose = ::finish,
                     onRetry = vm::retry,
+                    onAskForHelp = { apps -> startActivity(askForHelpIntent(resources, apps)) },
                 )
             }
         }
