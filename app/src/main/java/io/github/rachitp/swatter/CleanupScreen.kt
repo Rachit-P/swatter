@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -53,6 +54,8 @@ fun CleanupScreen(
     onRemove: (String) -> Unit,
     onClose: () -> Unit,
     onRetry: () -> Unit = {},
+    /** The owner isn't sure what to remove and wants to send the suspicious apps to someone they trust. */
+    onAskForHelp: (List<RankedApp>) -> Unit = {},
 ) {
     Column(
         Modifier
@@ -109,8 +112,21 @@ fun CleanupScreen(
             }
         }
         Spacer(Modifier.height(12.dp))
-        OutlinedButton(onClick = onClose, modifier = Modifier.fillMaxWidth().height(56.dp)) {
-            Text(stringResource(R.string.close), fontSize = 20.sp)
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            // Side by side, so the list keeps its height on small phones. Narrow padding fits the longer label.
+            val padding = PaddingValues(horizontal = 8.dp)
+            if (state is CleanupState.Ready && state.apps.isNotEmpty()) {
+                OutlinedButton(
+                    onClick = { onAskForHelp(state.apps) },
+                    contentPadding = padding,
+                    modifier = Modifier.weight(1f).height(56.dp).testTag("ask-for-help"),
+                ) {
+                    Text(stringResource(R.string.ask_for_help), fontSize = 20.sp, maxLines = 1)
+                }
+            }
+            OutlinedButton(onClick = onClose, contentPadding = padding, modifier = Modifier.weight(1f).height(56.dp)) {
+                Text(stringResource(R.string.close), fontSize = 20.sp)
+            }
         }
     }
 }

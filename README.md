@@ -17,6 +17,7 @@ Swatter helps people who aren't comfortable with phones get rid of the apps that
    - Hidden from home screen (installed, but no icon)
 
    Apps with two or more warnings are shown in red. Each has a big **Remove** button, which opens Android's own uninstall confirmation.
+4. **Not sure which one?** *Ask for help* opens the phone's share menu with a ready-made message naming the suspicious apps and their warnings, to send to someone the owner trusts. Swatter has no internet access and sends nothing itself.
 
 The app, including the setup screen, is available in English and Hindi.
 

@@ -14,6 +14,9 @@
     <string name="cleanup_no_usage_access">Some checks are off. Ask your helper to finish setup in Swatter.</string>
     <string name="remove">Remove</string>
     <string name="close">Close</string>
+    <string name="ask_for_help">Ask for help</string>
+    <string name="help_message_intro">My phone is showing pop-ups or is slow. Which of these apps should I remove? (Sent from Swatter)</string>
+    <string name="help_message_more">…and %1$d more</string>
     <string name="installed_on">Installed %1$s</string>
 
     <string name="badge_overlay">Shows pop-ups over other apps</string>

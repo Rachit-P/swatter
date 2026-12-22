@@ -14,6 +14,9 @@
     <string name="tile_label">फ़ोन ठीक करें</string>
     <string name="remove">हटाएँ</string>
     <string name="close">बंद करें</string>
+    <string name="ask_for_help">मदद माँगें</string>
+    <string name="help_message_intro">मेरे फ़ोन पर पॉप-अप आ रहे हैं या फ़ोन धीमा है। इनमें से कौन सा ऐप हटाऊँ? (Swatter से भेजा गया)</string>
+    <string name="help_message_more">…और %1$d ऐप</string>
     <string name="installed_on">%1$s को इंस्टॉल हुआ</string>
 
     <string name="badge_overlay">दूसरे ऐप्स के ऊपर पॉप-अप दिखाता है</string>

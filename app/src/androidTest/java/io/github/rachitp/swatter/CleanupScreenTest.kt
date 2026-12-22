@@ -1,5 +1,9 @@
 package io.github.rachitp.swatter
 
+import android.content.Intent
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -12,6 +16,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import io.github.rachitp.swatter.core.Analyzer
 import io.github.rachitp.swatter.core.AppSnapshot
 import io.github.rachitp.swatter.core.CleanupState
+import io.github.rachitp.swatter.core.RankedApp
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -106,6 +111,34 @@ class CleanupScreenTest {
         compose.onNodeWithText(res.getString(R.string.cleanup_empty)).assertDoesNotExist()
         compose.onNodeWithTag("retry").performClick()
         assertEquals(true, retried)
+    }
+
+    @Test
+    fun askForHelpPassesTheListAndIsHiddenWhenThereIsNothingToSend() {
+        var sent: List<RankedApp>? = null
+        var state by mutableStateOf<CleanupState>(CleanupState.Scanning)
+        compose.setContent {
+            CleanupScreen(state, iconFor = { null }, onRemove = {}, onClose = {}, onAskForHelp = { sent = it })
+        }
+        compose.onNodeWithTag("ask-for-help").assertDoesNotExist()
+
+        state = CleanupState.Ready(apps, usageAccessGranted = true)
+        compose.onNodeWithTag("ask-for-help").performClick()
+        assertEquals(apps, sent)
+    }
+
+    @Test
+    fun helpMessageNamesTheSuspiciousAppInTheOwnersWords() {
+        val chooser = askForHelpIntent(res, apps)
+        assertEquals(Intent.ACTION_CHOOSER, chooser.action)
+        @Suppress("DEPRECATION")
+        val send = chooser.getParcelableExtra<Intent>(Intent.EXTRA_INTENT)!!
+        assertEquals("text/plain", send.type)
+        val text = send.getStringExtra(Intent.EXTRA_TEXT)!!
+        assertTrue(text, text.startsWith(res.getString(R.string.help_message_intro)))
+        assertTrue(text, "Bubble Game (com.junk.game)" in text)
+        assertTrue(text, res.getString(R.string.badge_overlay) in text)
+        assertTrue("apps without warnings are left out: $text", "com.calm.notes" !in text)
     }
 
     @Test
