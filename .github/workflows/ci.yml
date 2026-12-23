@@ -21,7 +21,7 @@ jobs:
           java-version: 17
       - uses: gradle/actions/setup-gradle@v6
       - name: Unit tests and build APKs
-        run: ./gradlew :core:test assembleDebug assembleDebugAndroidTest
+        run: ./gradlew :core:test :app:testDebugUnitTest assembleDebug assembleDebugAndroidTest
       - uses: actions/upload-artifact@v7
         with:
           name: swatter-debug-apk
@@ -30,7 +30,10 @@ jobs:
         if: failure()
         with:
           name: unit-test-reports
-          path: core/build/reports/tests/
+          path: |
+            core/build/reports/tests/
+            app/build/reports/tests/
+            app/build/screenshots/
 
   emulator:
     name: Emulator tests (API ${{ matrix.api-level }})
