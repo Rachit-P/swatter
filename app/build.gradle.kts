@@ -53,6 +53,18 @@ android {
     buildFeatures {
         compose = true
     }
+
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
+            all {
+                // ReadmeScreenshotTest draws with Android's real graphics code, and needs these to capture it.
+                it.systemProperty("robolectric.pixelCopyRenderMode", "hardware")
+                it.inputs.files(rootProject.fileTree("docs")) // so an edited picture is checked again
+                it.systemProperty("swatter.updateScreenshots", providers.gradleProperty("updateScreenshots").isPresent)
+            }
+        }
+    }
 }
 
 dependencies {
@@ -65,6 +77,11 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.7")
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.material3:material3")
+
+    testImplementation(composeBom)
+    testImplementation("androidx.test.ext:junit:1.2.1")
+    testImplementation("androidx.compose.ui:ui-test-junit4")
+    testImplementation("org.robolectric:robolectric:4.18.1")
 
     androidTestImplementation(composeBom)
     androidTestImplementation("androidx.test.ext:junit:1.2.1")

@@ -6,6 +6,11 @@
 
 Swatter helps people who aren't comfortable with phones get rid of the apps that flood an Android phone with pop-up ads and slow it down. Think of a phone that someone else (often kids) has filled with games and junk apps.
 
+<p align="center">
+  <img src="docs/screenshot-cleanup.png" alt="Swatter's clean-up screen, titled Which app is troubling your phone? Super Cleaner is at the top in red with three warnings: shows pop-ups over other apps, was open in the last 15 minutes, hidden from home screen. Below it, Bubble Game uses a lot of space. Each app has a big red Remove button, with Ask for help and Close at the bottom" width="300">
+  <img src="docs/screenshot-cleanup-hi.png" alt="The same screen in Hindi" width="300">
+</p>
+
 ## How it works
 
 1. **One-time setup, by a helper** (a relative, employer or phone shop): install Swatter on the owner's phone, allow *Usage access*, and turn on Swatter's accessibility shortcut ("hold both volume keys").
@@ -42,13 +47,14 @@ To try an unreleased change, download the `swatter-debug-apk` artifact from the 
 - `core/`: plain Kotlin logic that ranks apps and assigns warnings (unit tested on the JVM).
 - `app/`: the Android app (Jetpack Compose).
 - `.github/dependabot.yml`: weekly update PRs for Gradle dependencies and GitHub Actions.
+- `docs/`: the screenshots above, drawn from the real screen by `ReadmeScreenshotTest`, which fails when they no longer match the app.
 - `.github/workflows/ci.yml`: builds, runs unit tests, and runs the instrumented tests on Android emulators (API 30, 34 and 35) on every push and pull request.
 - `.github/workflows/release.yml`: on a version tag, builds the APK and publishes it on the Releases page.
 
 ## Building
 
 ```
-./gradlew :core:test assembleDebug
+./gradlew :core:test :app:testDebugUnitTest assembleDebug
 ./gradlew connectedDebugAndroidTest   # with an emulator or device attached
 ```
 
@@ -66,9 +72,9 @@ Issues and pull requests are welcome. A few things that help:
 
 - **Translations.** Strings live in `app/src/main/res/values/strings.xml`. To add a language, copy it to `values-<code>/strings.xml` (see `values-hi/` for Hindi) and translate every string except `app_name`. Keep the wording short and plain: the people using the clean-up screen are often not comfortable with phones.
 - **Logic changes** belong in `core/` where possible, with a unit test next to the existing ones in `core/src/test/`.
-- **UI changes** should keep or add an instrumented test in `app/src/androidTest/`. CI runs them on three Android versions.
+- **UI changes** should keep or add an instrumented test in `app/src/androidTest/`. CI runs them on three Android versions. If the clean-up screen looks different, redraw the README screenshots with `./gradlew :app:testDebugUnitTest -PupdateScreenshots`.
 
-Run `./gradlew :core:test assembleDebug` before opening a pull request.
+Run `./gradlew :core:test :app:testDebugUnitTest assembleDebug` before opening a pull request.
 
 ## License
 
