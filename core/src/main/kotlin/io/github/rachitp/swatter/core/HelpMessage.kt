@@ -13,15 +13,15 @@ object HelpMessage {
     const val MAX_APPS_WITHOUT_WARNINGS = 5
 
     /**
-     * Apps to mention, most warnings first and newest first within that. [ranked] must be newest first, as
-     * [Analyzer.rank] returns it.
+     * Apps to mention, most warnings first. Within that, and when nothing has a warning, the order of
+     * [Analyzer.rank] is kept.
      */
     fun worthMentioning(ranked: List<RankedApp>): List<RankedApp> {
         val flagged = ranked.filter { it.badges.isNotEmpty() }
         return if (flagged.isEmpty()) {
             ranked.take(MAX_APPS_WITHOUT_WARNINGS)
         } else {
-            flagged.sortedByDescending { it.badges.size } // stable, so newest first is kept
+            flagged.sortedByDescending { it.badges.size } // stable, so the ranking is kept
         }
     }
 

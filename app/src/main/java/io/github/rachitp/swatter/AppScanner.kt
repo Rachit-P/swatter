@@ -130,10 +130,11 @@ class AppScanner(private val context: Context) {
             events.getNextEvent(event)
             val type = when (event.eventType) {
                 EVENT_MOVE_TO_FOREGROUND -> ScreenEventType.CAME_TO_FRONT
-                EVENT_MOVE_TO_BACKGROUND, EVENT_ACTIVITY_STOPPED -> ScreenEventType.LEFT_FRONT
+                EVENT_MOVE_TO_BACKGROUND -> ScreenEventType.LEFT_FRONT
+                EVENT_ACTIVITY_STOPPED -> ScreenEventType.STOPPED
                 else -> null
             } ?: continue
-            collected += ScreenEvent(event.packageName, type, event.timeStamp)
+            collected += ScreenEvent(event.packageName, type, event.timeStamp, event.className)
         }
         return ScreenTime.lastOnScreen(collected, to)
     }

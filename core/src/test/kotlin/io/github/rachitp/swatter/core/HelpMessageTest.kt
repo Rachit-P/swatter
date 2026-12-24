@@ -35,7 +35,7 @@ class HelpMessageTest {
     }
 
     @Test
-    fun keepsNewestFirstAmongEquallySuspiciousApps() {
+    fun keepsTheRankingAmongEquallySuspiciousApps() {
         val mentioned = HelpMessage.worthMentioning(
             listOf(app("newest", Badge.OPEN_RECENTLY), app("older", Badge.USES_LOTS_OF_SPACE)),
         )

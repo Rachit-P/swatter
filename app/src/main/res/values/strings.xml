@@ -6,7 +6,7 @@
     <string name="shortcut_description">Hold both volume buttons for 3 seconds to see which apps are causing pop-ups and slowing the phone, and remove them.</string>
 
     <string name="cleanup_title">Which app is troubling your phone?</string>
-    <string name="cleanup_subtitle">Newest apps are at the top. Red ones are the most likely problem.</string>
+    <string name="cleanup_subtitle">Apps that were just on screen are at the top, then the newest ones. Red ones are the most likely problem.</string>
     <string name="cleanup_scanning">Checking your phone…</string>
     <string name="cleanup_failed">Something went wrong while checking the phone.</string>
     <string name="try_again">Try again</string>
@@ -21,6 +21,15 @@
 
     <string name="badge_overlay">Shows pop-ups over other apps</string>
     <string name="badge_recent">Was open in the last 15 minutes</string>
+    <string name="on_screen_just_now">Was on screen just now</string>
+    <plurals name="on_screen_seconds_ago">
+        <item quantity="one">Was on screen %1$d second ago</item>
+        <item quantity="other">Was on screen %1$d seconds ago</item>
+    </plurals>
+    <plurals name="on_screen_minutes_ago">
+        <item quantity="one">Was on screen %1$d minute ago</item>
+        <item quantity="other">Was on screen %1$d minutes ago</item>
+    </plurals>
     <string name="badge_space">Uses a lot of space</string>
     <string name="badge_hidden">Hidden from home screen</string>
 

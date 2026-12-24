@@ -20,6 +20,8 @@ enum class Risk { LOW, MEDIUM, HIGH }
 data class RankedApp(
     val app: AppSnapshot,
     val badges: Set<Badge>,
+    /** How long before the scan the app was last on screen. Set only with [Badge.OPEN_RECENTLY]. */
+    val onScreenAgoMillis: Long? = null,
 ) {
     val risk: Risk
         get() = when {
@@ -40,7 +42,9 @@ data class AnalyzerConfig(
 
 object Analyzer {
     /**
-     * Returns the apps the owner can remove, newest install first, each with its warning badges.
+     * Returns the apps the owner can remove, each with its warning badges. Apps that were on screen recently come
+     * first, the latest at the top, because the owner opens Swatter right after a pop-up. The rest follow, newest
+     * install first.
      * System apps and excluded packages are left out because the owner can't (or shouldn't) remove them.
      */
     fun rank(
@@ -50,9 +54,10 @@ object Analyzer {
     ): List<RankedApp> =
         apps.asSequence()
             .filter { !it.isSystemApp && it.packageName !in config.excludedPackages }
-            .map { RankedApp(it, badgesFor(it, nowMillis, config)) }
+            .map { RankedApp(it, badgesFor(it, nowMillis, config), onScreenAgo(it, nowMillis, config)) }
             .sortedWith(
-                compareByDescending<RankedApp> { it.app.installedAtMillis }
+                compareBy<RankedApp> { it.onScreenAgoMillis ?: Long.MAX_VALUE }
+                    .thenByDescending { it.app.installedAtMillis }
                     .thenBy { it.app.label.lowercase() },
             )
             .toList()
@@ -60,13 +65,14 @@ object Analyzer {
     fun badgesFor(app: AppSnapshot, nowMillis: Long, config: AnalyzerConfig = AnalyzerConfig()): Set<Badge> {
         val badges = linkedSetOf<Badge>()
         if (app.canDrawOverlays) badges += Badge.SHOWS_OVER_OTHER_APPS
-        val lastSeen = app.lastForegroundMillis
-        if (lastSeen != null && nowMillis - lastSeen in 0..config.recentWindowMillis) {
-            badges += Badge.OPEN_RECENTLY
-        }
+        if (onScreenAgo(app, nowMillis, config) != null) badges += Badge.OPEN_RECENTLY
         val size = app.storageBytes
         if (size != null && size >= config.largeStorageBytes) badges += Badge.USES_LOTS_OF_SPACE
         if (!app.hasLauncherIcon) badges += Badge.HIDDEN_FROM_HOME_SCREEN
         return badges
     }
+
+    /** Null when the app wasn't on screen within the recent window, or when that isn't known. */
+    private fun onScreenAgo(app: AppSnapshot, nowMillis: Long, config: AnalyzerConfig): Long? =
+        app.lastForegroundMillis?.let { nowMillis - it }?.takeIf { it in 0..config.recentWindowMillis }
 }
