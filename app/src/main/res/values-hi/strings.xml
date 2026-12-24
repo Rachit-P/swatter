@@ -5,7 +5,7 @@
     <string name="shortcut_description">दोनों वॉल्यूम बटन 3 सेकंड दबाकर रखें। आपको दिखेगा कि कौन से ऐप पॉप-अप दिखा रहे हैं और फ़ोन धीमा कर रहे हैं, और आप उन्हें हटा सकेंगे।</string>
 
     <string name="cleanup_title">कौन सा ऐप आपके फ़ोन को परेशान कर रहा है?</string>
-    <string name="cleanup_subtitle">सबसे नए ऐप सबसे ऊपर हैं। लाल वाले सबसे ज़्यादा संभावित परेशानी हैं।</string>
+    <string name="cleanup_subtitle">जो ऐप अभी स्क्रीन पर थे वे सबसे ऊपर हैं, फिर सबसे नए ऐप। लाल वाले सबसे ज़्यादा संभावित परेशानी हैं।</string>
     <string name="cleanup_scanning">आपका फ़ोन जाँचा जा रहा है…</string>
     <string name="cleanup_failed">फ़ोन जाँचते समय कुछ गड़बड़ हो गई।</string>
     <string name="try_again">फिर से कोशिश करें</string>
@@ -21,6 +21,15 @@
 
     <string name="badge_overlay">दूसरे ऐप्स के ऊपर पॉप-अप दिखाता है</string>
     <string name="badge_recent">पिछले 15 मिनट में खुला था</string>
+    <string name="on_screen_just_now">अभी-अभी स्क्रीन पर था</string>
+    <plurals name="on_screen_seconds_ago">
+        <item quantity="one">%1$d सेकंड पहले स्क्रीन पर था</item>
+        <item quantity="other">%1$d सेकंड पहले स्क्रीन पर था</item>
+    </plurals>
+    <plurals name="on_screen_minutes_ago">
+        <item quantity="one">%1$d मिनट पहले स्क्रीन पर था</item>
+        <item quantity="other">%1$d मिनट पहले स्क्रीन पर था</item>
+    </plurals>
     <string name="badge_space">बहुत जगह लेता है</string>
     <string name="badge_hidden">होम स्क्रीन पर नहीं दिखता</string>
     <string name="setup_title">Swatter सेट करें</string>

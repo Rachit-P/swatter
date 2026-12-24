@@ -55,6 +55,29 @@ class CleanupScreenTest {
     }
 
     @Test
+    fun saysHowLongAgoTheAppWasOnScreen() {
+        val agos = listOf(3_000L, 29_000L, 60_000L, 200_000L)
+        val seen = Analyzer.rank(
+            agos.mapIndexed { i, ago -> AppSnapshot("com.example.app$i", "App $i", 0, false, false, true, now - ago, null) },
+            now,
+        )
+        var shown by mutableStateOf(seen.take(1))
+        compose.setContent {
+            CleanupScreen(CleanupState.Ready(shown, usageAccessGranted = true), iconFor = { null }, onRemove = {}, onClose = {})
+        }
+        val expected = listOf(
+            res.getString(R.string.on_screen_just_now),
+            res.getQuantityString(R.plurals.on_screen_seconds_ago, 20, 20),
+            res.getQuantityString(R.plurals.on_screen_minutes_ago, 1, 1),
+            res.getQuantityString(R.plurals.on_screen_minutes_ago, 3, 3),
+        )
+        for ((app, text) in seen.zip(expected)) {
+            shown = listOf(app)
+            compose.onNodeWithText("⚠ $text").assertIsDisplayed()
+        }
+    }
+
+    @Test
     fun showsSetupWarningWithoutUsageAccess() {
         compose.setContent {
             CleanupScreen(CleanupState.Ready(apps, usageAccessGranted = false), iconFor = { null }, onRemove = {}, onClose = {})

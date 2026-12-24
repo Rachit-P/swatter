@@ -7,7 +7,7 @@
 Swatter helps people who aren't comfortable with phones get rid of the apps that flood an Android phone with pop-up ads and slow it down. Think of a phone that someone else (often kids) has filled with games and junk apps.
 
 <p align="center">
-  <img src="docs/screenshot-cleanup.png" alt="Swatter's clean-up screen, titled Which app is troubling your phone? Super Cleaner is at the top in red with three warnings: shows pop-ups over other apps, was open in the last 15 minutes, hidden from home screen. Below it, Bubble Game uses a lot of space. Each app has a big red Remove button, with Ask for help and Close at the bottom" width="300">
+  <img src="docs/screenshot-cleanup.png" alt="Swatter's clean-up screen, titled Which app is troubling your phone? Super Cleaner is at the top in red with three warnings: shows pop-ups over other apps, was on screen 20 seconds ago, hidden from home screen. Below it, Bubble Game uses a lot of space. Each app has a big red Remove button, with Ask for help and Close at the bottom" width="300">
   <img src="docs/screenshot-cleanup-hi.png" alt="The same screen in Hindi" width="300">
 </p>
 
@@ -15,9 +15,9 @@ Swatter helps people who aren't comfortable with phones get rid of the apps that
 
 1. **One-time setup, by a helper** (a relative, employer or phone shop): install Swatter on the owner's phone, allow *Usage access*, and turn on Swatter's accessibility shortcut ("hold both volume keys").
 2. **When pop-ups take over**, the owner holds both volume buttons for 3 seconds. Swatter's clean-up screen opens.
-3. The screen lists the downloaded apps, **newest first**, with simple warnings:
+3. The screen lists the downloaded apps. **The ones that were just on screen come first**, the latest at the top, because that is often the app that popped up. The rest follow, newest first. Each has simple warnings:
    - Shows pop-ups over other apps (it has "Display over other apps" permission)
-   - Was open in the last 15 minutes (e.g. when the ads appeared)
+   - Was on screen just now, or how many seconds or minutes ago (up to 15 minutes)
    - Uses a lot of space
    - Hidden from home screen (installed, but no icon)
 
@@ -38,6 +38,7 @@ To try an unreleased change, download the `swatter-debug-apk` artifact from the 
 
 ## What Android doesn't allow (by design)
 
+- Android records which app's *screen* was in front, but not pop-ups drawn as a floating window on top of another app. For those, the top app can be the innocent one underneath, so look for the "Shows pop-ups over other apps" warning too.
 - A normal app can't see other apps' memory use or which apps are running, so Swatter uses the signals above instead.
 - Uninstalling always needs the owner's tap on Android's confirmation dialog.
 - The volume-button shortcut needs Android 11 or newer. On older phones, open Swatter from its icon.

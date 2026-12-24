@@ -47,7 +47,7 @@ class ReadmeScreenshotTest {
     /** Made-up apps, ranked by the real rules. */
     private val apps = Analyzer.rank(
         listOf(
-            AppSnapshot("com.example.cleaner", "Super Cleaner", now - day, false, true, false, now - 4 * minute, 40 * mb),
+            AppSnapshot("com.example.cleaner", "Super Cleaner", now - 30 * day, false, true, false, now - 20_000, 40 * mb),
             AppSnapshot("com.example.bubble", "Bubble Game", now - 3 * day, false, false, true, now - 2 * day, 900 * mb),
             AppSnapshot("com.example.notes", "Notes", now - 200 * day, false, false, true, now - 5 * day, 12 * mb),
         ),

@@ -28,6 +28,21 @@ class AnalyzerTest {
     }
 
     @Test
+    fun appsJustOnScreenComeFirstLatestAtTheTop() {
+        val ranked = Analyzer.rank(
+            listOf(
+                app("newest", installedAt = 4),
+                app("chat", installedAt = 3, lastFg = now - 5 * minute),
+                app("oldAdware", installedAt = 1, lastFg = now - 20_000),
+                app("yesterday", installedAt = 2, lastFg = now - 24 * 60 * minute),
+            ),
+            now,
+        )
+        assertEquals(listOf("oldAdware", "chat", "newest", "yesterday"), ranked.map { it.app.packageName })
+        assertEquals(listOf(20_000L, 5 * minute, null, null), ranked.map { it.onScreenAgoMillis })
+    }
+
+    @Test
     fun leavesOutSystemAndExcludedApps() {
         val ranked = Analyzer.rank(
             listOf(app("sys", system = true), app("self"), app("game")),

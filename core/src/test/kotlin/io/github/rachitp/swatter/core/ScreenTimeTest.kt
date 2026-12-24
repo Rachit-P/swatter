@@ -2,6 +2,7 @@ package io.github.rachitp.swatter.core
 
 import io.github.rachitp.swatter.core.ScreenEventType.CAME_TO_FRONT
 import io.github.rachitp.swatter.core.ScreenEventType.LEFT_FRONT
+import io.github.rachitp.swatter.core.ScreenEventType.STOPPED
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -51,6 +52,42 @@ class ScreenTimeTest {
             now,
         )
         assertEquals(now, result["a"])
+    }
+
+    @Test
+    fun appBehindASeeThroughAdIsNotMoreRecentThanTheAd() {
+        val result = ScreenTime.lastOnScreen(
+            listOf(
+                ScreenEvent("chat", CAME_TO_FRONT, 100, "Main"),
+                ScreenEvent("chat", LEFT_FRONT, 200, "Main"),
+                ScreenEvent("ads", CAME_TO_FRONT, 201, "Ad"),
+                ScreenEvent("ads", LEFT_FRONT, 900, "Ad"),
+                ScreenEvent("ads", STOPPED, 950, "Ad"),
+                ScreenEvent("chat", STOPPED, 960, "Main"),
+            ),
+            now,
+        )
+        assertEquals(mapOf("chat" to 200L, "ads" to 900L), result)
+    }
+
+    @Test
+    fun movingBetweenAnAppsOwnScreensKeepsItInFront() {
+        val moved = listOf(
+            ScreenEvent("game", CAME_TO_FRONT, 100, "Menu"),
+            ScreenEvent("game", LEFT_FRONT, 200, "Menu"),
+            ScreenEvent("game", CAME_TO_FRONT, 201, "Level"),
+            ScreenEvent("game", STOPPED, 300, "Menu"),
+        )
+        assertEquals(now, ScreenTime.lastOnScreen(moved, now)["game"])
+        val left = moved + ScreenEvent("game", LEFT_FRONT, 800, "Level")
+        assertEquals(800L, ScreenTime.lastOnScreen(left, now)["game"])
+    }
+
+    @Test
+    fun stoppedCountsWhenNothingElseIsKnownOrTheAppNeverPaused() {
+        assertEquals(400L, ScreenTime.lastOnScreen(listOf(ScreenEvent("a", STOPPED, 400, "Main")), now)["a"])
+        val killed = listOf(ScreenEvent("a", CAME_TO_FRONT, 100, "Main"), ScreenEvent("a", STOPPED, 400, "Main"))
+        assertEquals(400L, ScreenTime.lastOnScreen(killed, now)["a"])
     }
 
     @Test

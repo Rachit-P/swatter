@@ -92,6 +92,8 @@ class AppScannerTest {
             AnalyzerConfig(excludedPackages = setOf(app.packageName)),
         )
         assertTrue(ranked.none { it.app.isSystemApp || it.app.packageName == app.packageName })
-        assertEquals(ranked.sortedByDescending { it.app.installedAtMillis }.map { it.app.installedAtMillis }, ranked.map { it.app.installedAtMillis })
+        val (recent, rest) = ranked.partition { it.onScreenAgoMillis != null }
+        assertEquals("recently on screen first", recent + rest, ranked)
+        assertEquals(rest.sortedByDescending { it.app.installedAtMillis }, rest)
     }
 }

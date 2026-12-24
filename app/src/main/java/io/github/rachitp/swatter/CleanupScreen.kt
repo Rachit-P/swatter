@@ -29,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -161,7 +162,7 @@ private fun AppRow(ranked: RankedApp, icon: ImageBitmap?, removeEnabled: Boolean
         }
         for (badge in ranked.badges) {
             Text(
-                "⚠ " + stringResource(badge.label()),
+                "⚠ " + badgeText(ranked, badge),
                 color = if (high) Red else Amber,
                 fontSize = 17.sp,
                 modifier = Modifier.padding(top = 4.dp),
@@ -179,6 +180,20 @@ private fun AppRow(ranked: RankedApp, icon: ImageBitmap?, removeEnabled: Boolean
         ) {
             Text(stringResource(R.string.remove), fontSize = 22.sp, color = Color.White)
         }
+    }
+}
+
+/** The badge's sentence. "Open recently" says how long ago, so the owner can match it to the pop-up they just saw. */
+@Composable
+private fun badgeText(ranked: RankedApp, badge: Badge): String {
+    val ago = ranked.onScreenAgoMillis
+    if (badge != Badge.OPEN_RECENTLY || ago == null) return stringResource(badge.label())
+    val seconds = (ago / 1000).toInt()
+    return when {
+        seconds < 10 -> stringResource(R.string.on_screen_just_now)
+        // In steps of ten: the exact second means nothing to the owner.
+        seconds < 60 -> (seconds / 10 * 10).let { pluralStringResource(R.plurals.on_screen_seconds_ago, it, it) }
+        else -> (seconds / 60).let { pluralStringResource(R.plurals.on_screen_minutes_ago, it, it) }
     }
 }
 
