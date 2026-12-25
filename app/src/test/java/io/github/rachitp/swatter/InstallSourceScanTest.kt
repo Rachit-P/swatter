@@ -3,6 +3,7 @@ package io.github.rachitp.swatter
 import android.content.Context
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageInfo
+import android.os.Build
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertEquals
@@ -25,8 +26,12 @@ class InstallSourceScanTest {
             }
         }
         shadowOf(context.packageManager).installPackage(info)
-        @Suppress("DEPRECATION")
-        context.packageManager.setInstallerPackageName(pkg, installer)
+        if (Build.VERSION.SDK_INT >= 30) {
+            shadowOf(context.packageManager).setInstallSourceInfo(pkg, installer, installer)
+        } else {
+            @Suppress("DEPRECATION")
+            context.packageManager.setInstallerPackageName(pkg, installer)
+        }
     }
 
     private fun check() {
