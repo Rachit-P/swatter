@@ -32,6 +32,7 @@
     </plurals>
     <string name="badge_space">बहुत जगह लेता है</string>
     <string name="badge_hidden">होम स्क्रीन पर नहीं दिखता</string>
+    <string name="badge_not_from_store">ऐप स्टोर से नहीं आया</string>
     <string name="setup_title">Swatter सेट करें</string>
     <string name="setup_intro">ये कदम फ़ोन के मालिक के फ़ोन पर एक बार करें। इसके बाद, जब पॉप-अप आएँ, तो मालिक बस दोनों वॉल्यूम बटन 3 सेकंड दबाकर रखें।</string>
     <string name="setup_step_usage">1. Swatter को \"उपयोग का ऐक्सेस\" (Usage access) दें, ताकि वह बता सके कि विज्ञापन आते समय कौन सा ऐप खुला था।</string>

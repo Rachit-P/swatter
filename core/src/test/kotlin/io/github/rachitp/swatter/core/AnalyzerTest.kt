@@ -88,4 +88,11 @@ class AnalyzerTest {
     fun unknownUsageDataAddsNoBadges() {
         assertTrue(Analyzer.badgesFor(app("a", lastFg = null, size = null), now).isEmpty())
     }
+
+    @Test
+    fun anAppInstalledFromAFileGetsAWarning() {
+        val ranked = Analyzer.rank(listOf(app("apk").copy(installedFromFile = true)), now).single()
+        assertEquals(setOf(Badge.NOT_FROM_APP_STORE), ranked.badges)
+        assertEquals("one warning alone isn't red", Risk.MEDIUM, ranked.risk)
+    }
 }

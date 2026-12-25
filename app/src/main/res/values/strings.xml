@@ -32,6 +32,7 @@
     </plurals>
     <string name="badge_space">Uses a lot of space</string>
     <string name="badge_hidden">Hidden from home screen</string>
+    <string name="badge_not_from_store">Not from an app store</string>
 
     <string name="setup_title">Set up Swatter</string>
     <string name="setup_intro">Do these steps once on the owner\'s phone. After that, the owner just holds both volume buttons for 3 seconds when pop-ups appear.</string>
