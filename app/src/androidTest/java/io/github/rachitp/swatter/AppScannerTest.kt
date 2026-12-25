@@ -56,6 +56,7 @@ class AppScannerTest {
         val other = snapshots.single { it.packageName == testPkg }
         assertTrue("install time should be set", other.installedAtMillis > 0)
         assertFalse(other.isSystemApp)
+        assertFalse("installed by a computer, not from a file on the phone", other.installedFromFile)
         assertNotNull("storage needs usage access, which is granted", other.storageBytes)
         assertTrue("system apps can't be removed, so they're skipped", snapshots.none { it.isSystemApp })
     }

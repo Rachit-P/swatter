@@ -13,6 +13,7 @@ import android.os.Build
 import android.os.Process
 import android.os.UserHandle
 import io.github.rachitp.swatter.core.AppSnapshot
+import io.github.rachitp.swatter.core.InstallSource
 import io.github.rachitp.swatter.core.ScreenEvent
 import io.github.rachitp.swatter.core.ScreenEventType
 import io.github.rachitp.swatter.core.ScreenTime
@@ -66,6 +67,7 @@ class AppScanner(private val context: Context) {
                 hasLauncherIcon = pkg in withIcon,
                 lastForegroundMillis = lastForeground[pkg],
                 storageBytes = if (usage) storageBytes(info) else null,
+                installedFromFile = installedFromFile(pkg),
             )
         }
         return ScanResult(apps, usage)
@@ -92,6 +94,23 @@ class AppScanner(private val context: Context) {
             pm.queryIntentActivities(launcher, 0)
         }
         return found.mapTo(HashSet()) { it.activityInfo.packageName }
+    }
+
+    private fun installedFromFile(pkg: String): Boolean = try {
+        if (Build.VERSION.SDK_INT >= 30) {
+            val source = pm.getInstallSourceInfo(pkg)
+            InstallSource.isFile(
+                packageSource = if (Build.VERSION.SDK_INT >= 33) source.packageSource else null,
+                installer = source.installingPackageName,
+            )
+        } else {
+            @Suppress("DEPRECATION")
+            InstallSource.isFile(packageSource = null, installer = pm.getInstallerPackageName(pkg))
+        }
+    } catch (e: PackageManager.NameNotFoundException) {
+        false // uninstalled while the scan was running
+    } catch (e: IllegalArgumentException) {
+        false // the same, before Android 11
     }
 
     /** "Display over other apps" is an app-op, so we read the op mode rather than the permission. */

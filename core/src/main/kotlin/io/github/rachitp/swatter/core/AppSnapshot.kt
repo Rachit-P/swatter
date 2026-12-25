@@ -19,4 +19,9 @@ data class AppSnapshot(
     val lastForegroundMillis: Long? = null,
     /** App + data + cache size in bytes. Null without Usage access. */
     val storageBytes: Long? = null,
+    /**
+     * True if the app was installed by opening a file (an APK from a browser, chat or file app) rather than by an
+     * app store. False when it came from a store, or when Android doesn't say.
+     */
+    val installedFromFile: Boolean = false,
 )

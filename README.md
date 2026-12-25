@@ -20,6 +20,7 @@ Swatter helps people who aren't comfortable with phones get rid of the apps that
    - Was on screen just now, or how many seconds or minutes ago (up to 15 minutes)
    - Uses a lot of space
    - Hidden from home screen (installed, but no icon)
+   - Not from an app store (someone opened a downloaded file to install it)
 
    Apps with two or more warnings are shown in red. Each has a big **Remove** button, which opens Android's own uninstall confirmation.
 4. **Not sure which one?** *Ask for help* opens the phone's share menu with a ready-made message naming the suspicious apps and their warnings, to send to someone the owner trusts. Swatter has no internet access and sends nothing itself.
@@ -39,6 +40,7 @@ To try an unreleased change, download the `swatter-debug-apk` artifact from the 
 ## What Android doesn't allow (by design)
 
 - Android records which app's *screen* was in front, but not pop-ups drawn as a floating window on top of another app. For those, the top app can be the innocent one underneath, so look for the "Shows pop-ups over other apps" warning too.
+- Android doesn't always say where an app came from, for example after moving to a new phone. Swatter shows "Not from an app store" only when Android is sure.
 - A normal app can't see other apps' memory use or which apps are running, so Swatter uses the signals above instead.
 - Uninstalling always needs the owner's tap on Android's confirmation dialog.
 - The volume-button shortcut needs Android 11 or newer. On older phones, open Swatter from its icon.

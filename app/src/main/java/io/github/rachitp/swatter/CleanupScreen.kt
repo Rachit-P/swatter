@@ -202,6 +202,7 @@ fun Badge.label(): Int = when (this) {
     Badge.OPEN_RECENTLY -> R.string.badge_recent
     Badge.USES_LOTS_OF_SPACE -> R.string.badge_space
     Badge.HIDDEN_FROM_HOME_SCREEN -> R.string.badge_hidden
+    Badge.NOT_FROM_APP_STORE -> R.string.badge_not_from_store
 }
 
 @Composable

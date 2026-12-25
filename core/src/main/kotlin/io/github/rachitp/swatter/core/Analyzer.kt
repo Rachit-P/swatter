@@ -13,6 +13,9 @@ enum class Badge {
 
     /** Installed, but has no icon on the home screen. Common adware trick. */
     HIDDEN_FROM_HOME_SCREEN,
+
+    /** Installed by opening a file, so no app store checked it. */
+    NOT_FROM_APP_STORE,
 }
 
 enum class Risk { LOW, MEDIUM, HIGH }
@@ -69,6 +72,7 @@ object Analyzer {
         val size = app.storageBytes
         if (size != null && size >= config.largeStorageBytes) badges += Badge.USES_LOTS_OF_SPACE
         if (!app.hasLauncherIcon) badges += Badge.HIDDEN_FROM_HOME_SCREEN
+        if (app.installedFromFile) badges += Badge.NOT_FROM_APP_STORE
         return badges
     }
 
