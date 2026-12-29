@@ -1,5 +1,6 @@
 package io.github.rachitp.swatter
 
+import android.accessibilityservice.AccessibilityServiceInfo
 import android.app.AppOpsManager
 import android.app.admin.DevicePolicyManager
 import android.app.usage.StorageStatsManager
@@ -13,6 +14,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Process
 import android.os.UserHandle
+import android.view.accessibility.AccessibilityManager
 import io.github.rachitp.swatter.core.AppSnapshot
 import io.github.rachitp.swatter.core.InstallSource
 import io.github.rachitp.swatter.core.ScreenEvent
@@ -56,6 +58,7 @@ class AppScanner(private val context: Context) {
         val lastForeground = if (usage) lastOnScreenTimes(nowMillis - recentWindowMillis, nowMillis) else emptyMap()
         val withIcon = packagesWithLauncherIcon()
         val deviceAdmins = deviceAdminPackages()
+        val withAccessibility = accessibilityPackages()
         val apps = installedPackages().mapNotNull { pkgInfo ->
             val info = pkgInfo.applicationInfo ?: return@mapNotNull null
             val pkg = info.packageName
@@ -71,6 +74,7 @@ class AppScanner(private val context: Context) {
                 storageBytes = if (usage) storageBytes(info) else null,
                 installedFromFile = installedFromFile(pkg),
                 isDeviceAdmin = pkg in deviceAdmins,
+                hasAccessibilityAccess = pkg in withAccessibility,
             )
         }
         return ScanResult(apps, usage)
@@ -103,6 +107,13 @@ class AppScanner(private val context: Context) {
     private fun deviceAdminPackages(): Set<String> =
         context.getSystemService(DevicePolicyManager::class.java)?.activeAdmins
             ?.mapTo(HashSet()) { it.packageName }
+            .orEmpty()
+
+    /** Apps with an accessibility service switched on. Needs no permission, and it is one call for all apps. */
+    private fun accessibilityPackages(): Set<String> =
+        context.getSystemService(AccessibilityManager::class.java)
+            ?.getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_ALL_MASK)
+            ?.mapNotNullTo(HashSet()) { it.resolveInfo?.serviceInfo?.packageName }
             .orEmpty()
 
     private fun installedFromFile(pkg: String): Boolean = try {

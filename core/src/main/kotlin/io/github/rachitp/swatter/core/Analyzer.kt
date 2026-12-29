@@ -19,6 +19,9 @@ enum class Badge {
 
     /** A device admin app: Android won't uninstall it until the owner switches that off in Settings. */
     BLOCKS_REMOVAL,
+
+    /** Switched on in Accessibility settings, so it can read the screen and tap on it. Scam apps ask for this. */
+    CAN_CONTROL_PHONE,
 }
 
 enum class Risk { LOW, MEDIUM, HIGH }
@@ -77,6 +80,7 @@ object Analyzer {
         if (!app.hasLauncherIcon) badges += Badge.HIDDEN_FROM_HOME_SCREEN
         if (app.installedFromFile) badges += Badge.NOT_FROM_APP_STORE
         if (app.isDeviceAdmin) badges += Badge.BLOCKS_REMOVAL
+        if (app.hasAccessibilityAccess) badges += Badge.CAN_CONTROL_PHONE
         return badges
     }
 

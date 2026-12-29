@@ -102,4 +102,11 @@ class AnalyzerTest {
         assertEquals(setOf(Badge.BLOCKS_REMOVAL), ranked.badges)
         assertEquals("one warning alone isn't red", Risk.MEDIUM, ranked.risk)
     }
+
+    @Test
+    fun anAppWithAccessibilityAccessGetsAWarning() {
+        val ranked = Analyzer.rank(listOf(app("reader").copy(hasAccessibilityAccess = true)), now).single()
+        assertEquals(setOf(Badge.CAN_CONTROL_PHONE), ranked.badges)
+        assertEquals("a password manager with no other warning isn't red", Risk.MEDIUM, ranked.risk)
+    }
 }
