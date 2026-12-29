@@ -26,4 +26,6 @@ data class AppSnapshot(
     val installedFromFile: Boolean = false,
     /** True if the app is switched on as a "device admin app". Android refuses to uninstall it until that is off. */
     val isDeviceAdmin: Boolean = false,
+    /** True if one of the app's accessibility services is switched on, so it can read the screen and tap on it. */
+    val hasAccessibilityAccess: Boolean = false,
 )
