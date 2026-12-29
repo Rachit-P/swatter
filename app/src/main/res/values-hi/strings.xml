@@ -13,6 +13,8 @@
     <string name="cleanup_no_usage_access">कुछ जाँच बंद हैं। अपने मददगार से Swatter का सेटअप पूरा करने को कहें।</string>
     <string name="tile_label">फ़ोन ठीक करें</string>
     <string name="remove">हटाएँ</string>
+    <string name="unblock">पहले इसे बंद करें</string>
+    <string name="unblock_hint">नीचे वाला बटन दबाएँ और सूची में इस ऐप को बंद करें। फिर यहाँ वापस आकर इसे हटाएँ।</string>
     <string name="close">बंद करें</string>
     <string name="ask_for_help">मदद माँगें</string>
     <string name="help_message_intro">मेरे फ़ोन पर पॉप-अप आ रहे हैं या फ़ोन धीमा है। इनमें से कौन सा ऐप हटाऊँ? (Swatter से भेजा गया)</string>
@@ -33,6 +35,7 @@
     <string name="badge_space">बहुत जगह लेता है</string>
     <string name="badge_hidden">होम स्क्रीन पर नहीं दिखता</string>
     <string name="badge_not_from_store">ऐप स्टोर से नहीं आया</string>
+    <string name="badge_blocks_removal">खुद को हटाने नहीं देता</string>
     <string name="setup_title">Swatter सेट करें</string>
     <string name="setup_intro">ये कदम फ़ोन के मालिक के फ़ोन पर एक बार करें। इसके बाद, जब पॉप-अप आएँ, तो मालिक बस दोनों वॉल्यूम बटन 3 सेकंड दबाकर रखें।</string>
     <string name="setup_step_usage">1. Swatter को \"उपयोग का ऐक्सेस\" (Usage access) दें, ताकि वह बता सके कि विज्ञापन आते समय कौन सा ऐप खुला था।</string>

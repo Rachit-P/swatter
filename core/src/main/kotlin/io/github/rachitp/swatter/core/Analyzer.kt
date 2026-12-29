@@ -16,6 +16,9 @@ enum class Badge {
 
     /** Installed by opening a file, so no app store checked it. */
     NOT_FROM_APP_STORE,
+
+    /** A device admin app: Android won't uninstall it until the owner switches that off in Settings. */
+    BLOCKS_REMOVAL,
 }
 
 enum class Risk { LOW, MEDIUM, HIGH }
@@ -73,6 +76,7 @@ object Analyzer {
         if (size != null && size >= config.largeStorageBytes) badges += Badge.USES_LOTS_OF_SPACE
         if (!app.hasLauncherIcon) badges += Badge.HIDDEN_FROM_HOME_SCREEN
         if (app.installedFromFile) badges += Badge.NOT_FROM_APP_STORE
+        if (app.isDeviceAdmin) badges += Badge.BLOCKS_REMOVAL
         return badges
     }
 

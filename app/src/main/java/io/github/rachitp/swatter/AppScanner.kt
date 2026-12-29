@@ -1,6 +1,7 @@
 package io.github.rachitp.swatter
 
 import android.app.AppOpsManager
+import android.app.admin.DevicePolicyManager
 import android.app.usage.StorageStatsManager
 import android.app.usage.UsageEvents
 import android.app.usage.UsageStatsManager
@@ -54,6 +55,7 @@ class AppScanner(private val context: Context) {
         val usage = hasUsageAccess()
         val lastForeground = if (usage) lastOnScreenTimes(nowMillis - recentWindowMillis, nowMillis) else emptyMap()
         val withIcon = packagesWithLauncherIcon()
+        val deviceAdmins = deviceAdminPackages()
         val apps = installedPackages().mapNotNull { pkgInfo ->
             val info = pkgInfo.applicationInfo ?: return@mapNotNull null
             val pkg = info.packageName
@@ -68,6 +70,7 @@ class AppScanner(private val context: Context) {
                 lastForegroundMillis = lastForeground[pkg],
                 storageBytes = if (usage) storageBytes(info) else null,
                 installedFromFile = installedFromFile(pkg),
+                isDeviceAdmin = pkg in deviceAdmins,
             )
         }
         return ScanResult(apps, usage)
@@ -95,6 +98,12 @@ class AppScanner(private val context: Context) {
         }
         return found.mapTo(HashSet()) { it.activityInfo.packageName }
     }
+
+    /** Apps switched on as device admins. Android lets any app read this list, and it is one call for all apps. */
+    private fun deviceAdminPackages(): Set<String> =
+        context.getSystemService(DevicePolicyManager::class.java)?.activeAdmins
+            ?.mapTo(HashSet()) { it.packageName }
+            .orEmpty()
 
     private fun installedFromFile(pkg: String): Boolean = try {
         if (Build.VERSION.SDK_INT >= 30) {

@@ -2,4 +2,20 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Lets the test APK act like real adware: it asks to draw over other apps, and the test grants it. -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+
+    <!-- testOnly lets the test switch the device admin below off again from the shell. -->
+    <application android:testOnly="true">
+        <!-- Adware also becomes a device admin, so that Android refuses to uninstall it. -->
+        <receiver
+            android:name="io.github.rachitp.swatter.TestDeviceAdmin"
+            android:exported="true"
+            android:permission="android.permission.BIND_DEVICE_ADMIN">
+            <meta-data
+                android:name="android.app.device_admin"
+                android:resource="@xml/test_device_admin" />
+            <intent-filter>
+                <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
+            </intent-filter>
+        </receiver>
+    </application>
 </manifest>

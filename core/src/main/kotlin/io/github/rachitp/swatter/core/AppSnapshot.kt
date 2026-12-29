@@ -24,4 +24,6 @@ data class AppSnapshot(
      * app store. False when it came from a store, or when Android doesn't say.
      */
     val installedFromFile: Boolean = false,
+    /** True if the app is switched on as a "device admin app". Android refuses to uninstall it until that is off. */
+    val isDeviceAdmin: Boolean = false,
 )
