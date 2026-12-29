@@ -126,6 +126,29 @@ class CleanupScreenTest {
     }
 
     @Test
+    fun anAppThatBlocksItsRemovalIsSwitchedOffBeforeItCanBeRemoved() {
+        val calls = mutableListOf<String>()
+        val admin = apps.map { if (it.app.packageName == "com.junk.game") it.copy(app = it.app.copy(isDeviceAdmin = true)) else it }
+        var shown by mutableStateOf(admin)
+        compose.setContent {
+            CleanupScreen(
+                CleanupState.Ready(shown, usageAccessGranted = true),
+                iconFor = { null },
+                onRemove = { calls += "remove" },
+                onUnblockRemoval = { calls += "unblock" },
+                onClose = {},
+            )
+        }
+        compose.onNodeWithTag("remove-com.junk.game").assertDoesNotExist()
+        compose.onNodeWithTag("unblock-com.junk.game").performClick()
+        assertEquals(listOf("unblock"), calls)
+
+        shown = apps // switched off in Settings, and scanned again on the way back
+        compose.onNodeWithTag("remove-com.junk.game").performClick()
+        assertEquals(listOf("unblock", "remove"), calls)
+    }
+
+    @Test
     fun failedScanOffersRetry() {
         var retried = false
         compose.setContent {

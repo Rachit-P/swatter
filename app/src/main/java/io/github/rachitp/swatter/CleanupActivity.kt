@@ -21,6 +21,7 @@ class CleanupActivity : ComponentActivity() {
                     iconFor = { pkg -> vm.icons[pkg] },
                     onIconNeeded = vm::loadIcon,
                     onRemove = ::requestUninstall,
+                    onUnblockRemoval = { openDeviceAdminSettings(this) },
                     onClose = ::finish,
                     onRetry = vm::retry,
                     onAskForHelp = { apps -> startActivity(askForHelpIntent(resources, apps)) },
@@ -31,7 +32,7 @@ class CleanupActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        // Back from the uninstall dialog (removed or cancelled), or the shortcut was pressed again.
+        // Back from the uninstall dialog (removed or cancelled) or from the device admin list, or the shortcut was pressed again.
         vm.onResumed()
     }
 

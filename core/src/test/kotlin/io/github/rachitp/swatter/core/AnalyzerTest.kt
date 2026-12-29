@@ -95,4 +95,11 @@ class AnalyzerTest {
         assertEquals(setOf(Badge.NOT_FROM_APP_STORE), ranked.badges)
         assertEquals("one warning alone isn't red", Risk.MEDIUM, ranked.risk)
     }
+
+    @Test
+    fun anAppThatBlocksItsOwnRemovalGetsAWarning() {
+        val ranked = Analyzer.rank(listOf(app("admin").copy(isDeviceAdmin = true)), now).single()
+        assertEquals(setOf(Badge.BLOCKS_REMOVAL), ranked.badges)
+        assertEquals("one warning alone isn't red", Risk.MEDIUM, ranked.risk)
+    }
 }

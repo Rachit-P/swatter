@@ -53,6 +53,8 @@ fun CleanupScreen(
     /** Called once when a row first appears, so the caller decodes icons only for rows on screen. */
     onIconNeeded: (String) -> Unit = {},
     onRemove: (String) -> Unit,
+    /** The app is a device admin, so Android won't remove it until the owner switches that off in Settings. */
+    onUnblockRemoval: () -> Unit = {},
     onClose: () -> Unit,
     onRetry: () -> Unit = {},
     /** The owner isn't sure what to remove and wants to send the suspicious apps to someone they trust. */
@@ -107,7 +109,7 @@ fun CleanupScreen(
                 ) {
                     items(state.apps, key = { it.app.packageName }) { ranked ->
                         LaunchedEffect(ranked.app.packageName) { onIconNeeded(ranked.app.packageName) }
-                        AppRow(ranked, iconFor(ranked.app.packageName), removeEnabled, onRemove)
+                        AppRow(ranked, iconFor(ranked.app.packageName), removeEnabled, onRemove, onUnblockRemoval)
                     }
                 }
             }
@@ -133,7 +135,13 @@ fun CleanupScreen(
 }
 
 @Composable
-private fun AppRow(ranked: RankedApp, icon: ImageBitmap?, removeEnabled: Boolean, onRemove: (String) -> Unit) {
+private fun AppRow(
+    ranked: RankedApp,
+    icon: ImageBitmap?,
+    removeEnabled: Boolean,
+    onRemove: (String) -> Unit,
+    onUnblockRemoval: () -> Unit,
+) {
     val high = ranked.risk == Risk.HIGH
     val shape = RoundedCornerShape(16.dp)
     Column(
@@ -168,17 +176,21 @@ private fun AppRow(ranked: RankedApp, icon: ImageBitmap?, removeEnabled: Boolean
                 modifier = Modifier.padding(top = 4.dp),
             )
         }
+        val blocked = ranked.app.isDeviceAdmin
+        if (blocked) {
+            Text(stringResource(R.string.unblock_hint), fontSize = 17.sp, modifier = Modifier.padding(top = 4.dp))
+        }
         Spacer(Modifier.height(8.dp))
         Button(
-            onClick = { onRemove(ranked.app.packageName) },
+            onClick = { if (blocked) onUnblockRemoval() else onRemove(ranked.app.packageName) },
             enabled = removeEnabled,
             colors = ButtonDefaults.buttonColors(containerColor = Red),
             modifier = Modifier
                 .fillMaxWidth()
                 .height(56.dp)
-                .testTag("remove-${ranked.app.packageName}"),
+                .testTag("${if (blocked) "unblock" else "remove"}-${ranked.app.packageName}"),
         ) {
-            Text(stringResource(R.string.remove), fontSize = 22.sp, color = Color.White)
+            Text(stringResource(if (blocked) R.string.unblock else R.string.remove), fontSize = 22.sp, color = Color.White)
         }
     }
 }
@@ -203,6 +215,7 @@ fun Badge.label(): Int = when (this) {
     Badge.USES_LOTS_OF_SPACE -> R.string.badge_space
     Badge.HIDDEN_FROM_HOME_SCREEN -> R.string.badge_hidden
     Badge.NOT_FROM_APP_STORE -> R.string.badge_not_from_store
+    Badge.BLOCKS_REMOVAL -> R.string.badge_blocks_removal
 }
 
 @Composable
