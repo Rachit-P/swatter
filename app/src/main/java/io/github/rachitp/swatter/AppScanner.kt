@@ -1,11 +1,11 @@
 package io.github.rachitp.swatter
 
-import android.accessibilityservice.AccessibilityServiceInfo
 import android.app.AppOpsManager
 import android.app.admin.DevicePolicyManager
 import android.app.usage.StorageStatsManager
 import android.app.usage.UsageEvents
 import android.app.usage.UsageStatsManager
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ApplicationInfo
@@ -14,7 +14,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Process
 import android.os.UserHandle
-import android.view.accessibility.AccessibilityManager
+import android.provider.Settings
 import io.github.rachitp.swatter.core.AppSnapshot
 import io.github.rachitp.swatter.core.InstallSource
 import io.github.rachitp.swatter.core.ScreenEvent
@@ -109,11 +109,15 @@ class AppScanner(private val context: Context) {
             ?.mapTo(HashSet()) { it.packageName }
             .orEmpty()
 
-    /** Apps with an accessibility service switched on. Needs no permission, and it is one call for all apps. */
+    /**
+     * Apps with an accessibility service switched on, read from the setting itself, which any app may read. Asking
+     * AccessibilityManager instead misses services that aren't running at that moment and, on Android 11, ones that
+     * declare no feedback type, so a scam app could stay off the list.
+     */
     private fun accessibilityPackages(): Set<String> =
-        context.getSystemService(AccessibilityManager::class.java)
-            ?.getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_ALL_MASK)
-            ?.mapNotNullTo(HashSet()) { it.resolveInfo?.serviceInfo?.packageName }
+        Settings.Secure.getString(context.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES)
+            ?.split(':')
+            ?.mapNotNullTo(HashSet()) { ComponentName.unflattenFromString(it)?.packageName }
             .orEmpty()
 
     private fun installedFromFile(pkg: String): Boolean = try {
