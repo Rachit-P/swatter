@@ -7,7 +7,7 @@
     <application android:testOnly="true">
         <!-- Adware also becomes a device admin, so that Android refuses to uninstall it. -->
         <receiver
-            android:name=".TestDeviceAdmin"
+            android:name="io.github.rachitp.swatter.TestDeviceAdmin"
             android:exported="true"
             android:permission="android.permission.BIND_DEVICE_ADMIN">
             <meta-data
