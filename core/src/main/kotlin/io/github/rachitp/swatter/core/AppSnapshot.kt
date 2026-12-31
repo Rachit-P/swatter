@@ -28,4 +28,6 @@ data class AppSnapshot(
     val isDeviceAdmin: Boolean = false,
     /** True if one of the app's accessibility services is switched on, so it can read the screen and tap on it. */
     val hasAccessibilityAccess: Boolean = false,
+    /** True if the app has "Notification access", so it can read every notification, including messages. */
+    val hasNotificationAccess: Boolean = false,
 )

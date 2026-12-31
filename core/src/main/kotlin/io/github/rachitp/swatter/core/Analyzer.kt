@@ -22,6 +22,9 @@ enum class Badge {
 
     /** Switched on in Accessibility settings, so it can read the screen and tap on it. Scam apps ask for this. */
     CAN_CONTROL_PHONE,
+
+    /** Has "Notification access", so it sees every notification. Scam apps ask for this to read messages and codes. */
+    CAN_READ_NOTIFICATIONS,
 }
 
 enum class Risk { LOW, MEDIUM, HIGH }
@@ -81,6 +84,7 @@ object Analyzer {
         if (app.installedFromFile) badges += Badge.NOT_FROM_APP_STORE
         if (app.isDeviceAdmin) badges += Badge.BLOCKS_REMOVAL
         if (app.hasAccessibilityAccess) badges += Badge.CAN_CONTROL_PHONE
+        if (app.hasNotificationAccess) badges += Badge.CAN_READ_NOTIFICATIONS
         return badges
     }
 
