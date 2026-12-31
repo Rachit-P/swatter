@@ -109,4 +109,11 @@ class AnalyzerTest {
         assertEquals(setOf(Badge.CAN_CONTROL_PHONE), ranked.badges)
         assertEquals("a password manager with no other warning isn't red", Risk.MEDIUM, ranked.risk)
     }
+
+    @Test
+    fun anAppWithNotificationAccessGetsAWarning() {
+        val ranked = Analyzer.rank(listOf(app("watch").copy(hasNotificationAccess = true)), now).single()
+        assertEquals(setOf(Badge.CAN_READ_NOTIFICATIONS), ranked.badges)
+        assertEquals("a smartwatch app with no other warning isn't red", Risk.MEDIUM, ranked.risk)
+    }
 }

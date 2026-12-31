@@ -15,6 +15,7 @@ import android.os.Build
 import android.os.Process
 import android.os.UserHandle
 import android.provider.Settings
+import androidx.core.app.NotificationManagerCompat
 import io.github.rachitp.swatter.core.AppSnapshot
 import io.github.rachitp.swatter.core.InstallSource
 import io.github.rachitp.swatter.core.ScreenEvent
@@ -59,6 +60,8 @@ class AppScanner(private val context: Context) {
         val withIcon = packagesWithLauncherIcon()
         val deviceAdmins = deviceAdminPackages()
         val withAccessibility = accessibilityPackages()
+        // One read of a setting for all apps, which any app may do.
+        val withNotifications = NotificationManagerCompat.getEnabledListenerPackages(context)
         val apps = installedPackages().mapNotNull { pkgInfo ->
             val info = pkgInfo.applicationInfo ?: return@mapNotNull null
             val pkg = info.packageName
@@ -75,6 +78,7 @@ class AppScanner(private val context: Context) {
                 installedFromFile = installedFromFile(pkg),
                 isDeviceAdmin = pkg in deviceAdmins,
                 hasAccessibilityAccess = pkg in withAccessibility,
+                hasNotificationAccess = pkg in withNotifications,
             )
         }
         return ScanResult(apps, usage)
