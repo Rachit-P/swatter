@@ -23,13 +23,30 @@ class HomeScreenTest {
     private val testPkg = instrumentation.context.packageName
     private val junkHome = ComponentName(testPkg, TestHomeActivity::class.java.name)
 
-    @Suppress("DEPRECATION")
-    private val originalHome: ComponentName = app.packageManager.resolveActivity(
-        Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME),
-        PackageManager.MATCH_DEFAULT_ONLY,
-    )!!.activityInfo.let { ComponentName(it.packageName, it.name) }
+    private val homeIntent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
 
-    private fun setHome(home: ComponentName) = shell("cmd package set-home-activity ${home.flattenToString()}")
+    /**
+     * The home screen the phone came with. Asked for by listing them all, not by what opens now: with two to choose
+     * from, Android may open its "choose an app" screen, and that can't be set as the home screen afterwards.
+     * The priority leaves out the blank stand-in that Settings shows while the phone starts.
+     */
+    @Suppress("DEPRECATION")
+    private val originalHome: ComponentName =
+        app.packageManager.queryIntentActivities(homeIntent, PackageManager.MATCH_DEFAULT_ONLY)
+            .filter { it.activityInfo.packageName != testPkg }
+            .maxBy { it.priority }
+            .activityInfo.let { ComponentName(it.packageName, it.name) }
+
+    /** What the last [setHome] printed, to explain a failure. */
+    private var lastAnswer = ""
+
+    private fun setHome(home: ComponentName) {
+        lastAnswer = "$home: " + shell("cmd package set-home-activity ${home.flattenToString()}").trim()
+    }
+
+    @Suppress("DEPRECATION")
+    private fun opensNow() =
+        app.packageManager.resolveActivity(homeIntent, PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.name
 
     private fun flagged() = AppScanner(app).scan().apps.single { it.packageName == testPkg }.isHomeScreen
 
@@ -37,7 +54,7 @@ class HomeScreenTest {
     private fun waitUntilFlaggedIs(expected: Boolean) {
         val deadline = SystemClock.uptimeMillis() + 10_000
         while (flagged() != expected && SystemClock.uptimeMillis() < deadline) SystemClock.sleep(100)
-        assertEquals(expected, flagged())
+        assertEquals("last change was $lastAnswer, home is now ${opensNow()}", expected, flagged())
     }
 
     @After
