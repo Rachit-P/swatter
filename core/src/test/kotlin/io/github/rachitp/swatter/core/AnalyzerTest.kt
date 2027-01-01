@@ -116,4 +116,19 @@ class AnalyzerTest {
         assertEquals(setOf(Badge.CAN_READ_NOTIFICATIONS), ranked.badges)
         assertEquals("a smartwatch app with no other warning isn't red", Risk.MEDIUM, ranked.risk)
     }
+
+    @Test
+    fun theHomeScreenAppGetsAWarning() {
+        val launcher = app("launcher").copy(isHomeScreen = true)
+        val ranked = Analyzer.rank(listOf(launcher), now).single()
+        assertEquals(setOf(Badge.REPLACED_HOME_SCREEN), ranked.badges)
+        assertEquals(Risk.MEDIUM, ranked.risk)
+
+        val justSeen = Analyzer.rank(listOf(launcher.copy(lastForegroundMillis = now - 1_000)), now).single()
+        assertEquals(setOf(Badge.OPEN_RECENTLY, Badge.REPLACED_HOME_SCREEN), justSeen.badges)
+        assertEquals("a home screen is always on screen, so that alone isn't red", Risk.MEDIUM, justSeen.risk)
+
+        val withPopUps = launcher.copy(lastForegroundMillis = now - 1_000, canDrawOverlays = true)
+        assertEquals(Risk.HIGH, Analyzer.rank(listOf(withPopUps), now).single().risk)
+    }
 }

@@ -30,4 +30,6 @@ data class AppSnapshot(
     val hasAccessibilityAccess: Boolean = false,
     /** True if the app has "Notification access", so it can read every notification, including messages. */
     val hasNotificationAccess: Boolean = false,
+    /** True if the app is the one that opens as the phone's home screen. */
+    val isHomeScreen: Boolean = false,
 )

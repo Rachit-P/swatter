@@ -218,6 +218,7 @@ fun Badge.label(): Int = when (this) {
     Badge.BLOCKS_REMOVAL -> R.string.badge_blocks_removal
     Badge.CAN_CONTROL_PHONE -> R.string.badge_can_control
     Badge.CAN_READ_NOTIFICATIONS -> R.string.badge_reads_notifications
+    Badge.REPLACED_HOME_SCREEN -> R.string.badge_replaced_home
 }
 
 @Composable

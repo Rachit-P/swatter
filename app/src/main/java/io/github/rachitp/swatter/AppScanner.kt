@@ -62,6 +62,7 @@ class AppScanner(private val context: Context) {
         val withAccessibility = accessibilityPackages()
         // One read of a setting for all apps, which any app may do.
         val withNotifications = NotificationManagerCompat.getEnabledListenerPackages(context)
+        val homeScreen = homeScreenPackage()
         val apps = installedPackages().mapNotNull { pkgInfo ->
             val info = pkgInfo.applicationInfo ?: return@mapNotNull null
             val pkg = info.packageName
@@ -79,6 +80,7 @@ class AppScanner(private val context: Context) {
                 isDeviceAdmin = pkg in deviceAdmins,
                 hasAccessibilityAccess = pkg in withAccessibility,
                 hasNotificationAccess = pkg in withNotifications,
+                isHomeScreen = pkg == homeScreen,
             )
         }
         return ScanResult(apps, usage)
@@ -123,6 +125,21 @@ class AppScanner(private val context: Context) {
             ?.split(':')
             ?.mapNotNullTo(HashSet()) { ComponentName.unflattenFromString(it)?.packageName }
             .orEmpty()
+
+    /**
+     * The app that opens when the owner goes to the home screen. While no choice has been made between several,
+     * this is Android's own "choose an app" screen, which is a system app and so never on the list.
+     */
+    @Suppress("DEPRECATION")
+    private fun homeScreenPackage(): String? {
+        val home = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+        val found = if (Build.VERSION.SDK_INT >= 33) {
+            pm.resolveActivity(home, PackageManager.ResolveInfoFlags.of(PackageManager.MATCH_DEFAULT_ONLY.toLong()))
+        } else {
+            pm.resolveActivity(home, PackageManager.MATCH_DEFAULT_ONLY)
+        }
+        return found?.activityInfo?.packageName
+    }
 
     private fun installedFromFile(pkg: String): Boolean = try {
         if (Build.VERSION.SDK_INT >= 30) {
