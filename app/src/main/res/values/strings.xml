@@ -38,6 +38,7 @@
     <string name="badge_blocks_removal">Blocks its own removal</string>
     <string name="badge_can_control">Can read and tap your screen</string>
     <string name="badge_reads_notifications">Can read your notifications</string>
+    <string name="badge_replaced_home">Replaced your home screen</string>
 
     <string name="setup_title">Set up Swatter</string>
     <string name="setup_intro">Do these steps once on the owner\'s phone. After that, the owner just holds both volume buttons for 3 seconds when pop-ups appear.</string>

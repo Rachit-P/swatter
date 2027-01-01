@@ -25,6 +25,9 @@ enum class Badge {
 
     /** Has "Notification access", so it sees every notification. Scam apps ask for this to read messages and codes. */
     CAN_READ_NOTIFICATIONS,
+
+    /** Is the phone's home screen now, in place of the one it came with. Junk launchers do this to show ads. */
+    REPLACED_HOME_SCREEN,
 }
 
 enum class Risk { LOW, MEDIUM, HIGH }
@@ -36,10 +39,14 @@ data class RankedApp(
     val onScreenAgoMillis: Long? = null,
 ) {
     val risk: Risk
-        get() = when {
-            badges.size >= 2 -> Risk.HIGH
-            badges.size == 1 -> Risk.MEDIUM
-            else -> Risk.LOW
+        get() {
+            // The home screen is on screen all the time, so for that app "open recently" says nothing new.
+            val counted = if (Badge.REPLACED_HOME_SCREEN in badges) badges - Badge.OPEN_RECENTLY else badges
+            return when {
+                counted.size >= 2 -> Risk.HIGH
+                counted.size == 1 -> Risk.MEDIUM
+                else -> Risk.LOW
+            }
         }
 }
 
@@ -85,6 +92,7 @@ object Analyzer {
         if (app.isDeviceAdmin) badges += Badge.BLOCKS_REMOVAL
         if (app.hasAccessibilityAccess) badges += Badge.CAN_CONTROL_PHONE
         if (app.hasNotificationAccess) badges += Badge.CAN_READ_NOTIFICATIONS
+        if (app.isHomeScreen) badges += Badge.REPLACED_HOME_SCREEN
         return badges
     }
 
